@@ -271,6 +271,71 @@ export const updatePayslip = async (req, res) => {
   } catch (err) { serverError(res, err); }
 };
 
+// A one-time deduction with a reason, added from the employee's payslip on the Payroll page.
+// It is an "other deduction" on Bonus & payments; the payslip is recalculated straight away.
+export const addSlipDeduction = async (req, res) => {
+  try {
+    const { month, id } = req.params;
+    if (!isId(id)) return res.status(404).json({ message: "Payslip not found" });
+    if (await monthLocked(month)) return res.status(409).json({ message: LOCKED(month) });
+    const slip = await HrPayslip.findOne({ _id: id, month });
+    if (!slip) return res.status(404).json({ message: "Payslip not found" });
+    const amount = num(req.body?.amount);
+    const reason = String(req.body?.reason || "").trim().slice(0, 200);
+    if (!(amount > 0)) return res.status(400).json({ message: "Enter the deduction amount" });
+    if (reason.length < 3) return res.status(400).json({ message: "Enter the reason for the deduction" });
+    if (amount > (slip.net || 0)) return res.status(400).json({ message: `The deduction can't be more than the net pay of ${slip.net || 0}` });
+    await HrAdjustment.create({ emp: slip.emp, month, type: "other_deduction", amount, note: reason });
+    await generate(month, slip.emp);
+    const slips = await HrPayslip.find({ month }).lean();
+    await HrPayroll.updateOne({ month }, { $set: { count: slips.length, totals: runTotals(slips) } });
+    return getPayroll(req, res);
+  } catch (err) { serverError(res, err); }
+};
+
+// The same deduction and reason for many payslips at once. Payslips whose net pay is less than the
+// amount are skipped and named in the reply.
+export const addBulkDeduction = async (req, res) => {
+  try {
+    const { month } = req.params;
+    if (!MONTH_RE.test(month)) return res.status(400).json({ message: "month must be YYYY-MM" });
+    if (await monthLocked(month)) return res.status(409).json({ message: LOCKED(month) });
+    const ids = Array.isArray(req.body?.ids) ? [...new Set(req.body.ids.filter(isId).map(String))] : [];
+    const amount = num(req.body?.amount);
+    const reason = String(req.body?.reason || "").trim().slice(0, 200);
+    if (!ids.length) return res.status(400).json({ message: "Select at least one employee" });
+    if (!(amount > 0)) return res.status(400).json({ message: "Enter the deduction amount" });
+    if (reason.length < 3) return res.status(400).json({ message: "Enter the reason for the deduction" });
+    const slips = await HrPayslip.find({ _id: { $in: ids }, month });
+    const ok = slips.filter((s) => (s.net || 0) >= amount);
+    const skipped = slips.filter((s) => (s.net || 0) < amount).map((s) => s.name);
+    if (!ok.length) return res.status(400).json({ message: `Net pay is less than ${amount} for everyone selected, so nothing was deducted` });
+    await HrAdjustment.insertMany(ok.map((s) => ({ emp: s.emp, month, type: "other_deduction", amount, note: reason })));
+    for (const s of ok) await generate(month, s.emp);
+    const all = await HrPayslip.find({ month }).lean();
+    await HrPayroll.updateOne({ month }, { $set: { count: all.length, totals: runTotals(all) } });
+    // same shape as getPayroll, plus what was done
+    const [run, list] = await Promise.all([HrPayroll.findOne({ month }), HrPayslip.find({ month }).sort({ code: 1 })]);
+    res.json({ run, slips: list, issues: await validate(month, list), deducted: ok.length, skipped });
+  } catch (err) { serverError(res, err); }
+};
+
+export const removeSlipDeduction = async (req, res) => {
+  try {
+    const { month, id, adj } = req.params;
+    if (!isId(id) || !isId(adj)) return res.status(404).json({ message: "Not found" });
+    if (await monthLocked(month)) return res.status(409).json({ message: LOCKED(month) });
+    const slip = await HrPayslip.findOne({ _id: id, month });
+    if (!slip) return res.status(404).json({ message: "Payslip not found" });
+    const removed = await HrAdjustment.findOneAndDelete({ _id: adj, emp: slip.emp, month, type: "other_deduction" });
+    if (!removed) return res.status(404).json({ message: "Deduction not found" });
+    await generate(month, slip.emp);
+    const slips = await HrPayslip.find({ month }).lean();
+    await HrPayroll.updateOne({ month }, { $set: { count: slips.length, totals: runTotals(slips) } });
+    return getPayroll(req, res);
+  } catch (err) { serverError(res, err); }
+};
+
 export const approvePayroll = async (req, res) => {
   try {
     const { month } = req.params;

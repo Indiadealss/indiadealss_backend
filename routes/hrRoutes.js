@@ -13,7 +13,7 @@ import {
   loadHrSample, clearHrSample,
 } from "../controllers/hrController.js";
 import {
-  listPayrollRuns, getPayroll, generatePayroll, updatePayslip, approvePayroll, unlockPayroll, payPayroll,
+  listPayrollRuns, getPayroll, generatePayroll, updatePayslip, addSlipDeduction, addBulkDeduction, removeSlipDeduction, approvePayroll, unlockPayroll, payPayroll,
   listPayslips, emailPayslip,
   listRevisions, createRevision, deleteRevision, previewStructure,
   listAdjustments, createAdjustment, deleteAdjustment,
@@ -102,6 +102,9 @@ router.get("/payroll", admin, listPayrollRuns);
 router.get("/payroll/:month", admin, getPayroll);
 router.post("/payroll/:month/generate", admin, generatePayroll);
 router.put("/payroll/:month/slips/:id", admin, updatePayslip);
+router.post("/payroll/:month/deductions", admin, addBulkDeduction);
+router.post("/payroll/:month/slips/:id/deductions", admin, addSlipDeduction);
+router.delete("/payroll/:month/slips/:id/deductions/:adj", admin, removeSlipDeduction);
 router.post("/payroll/:month/approve", admin, approvePayroll);
 router.post("/payroll/:month/unlock", admin, unlockPayroll);
 router.post("/payroll/:month/pay", admin, payPayroll);

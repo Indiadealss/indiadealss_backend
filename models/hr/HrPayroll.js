@@ -102,7 +102,7 @@ export const ADJUSTMENT_TYPES = {
     leave_encashment:{ label:"Leave encashment", kind:"earning", taxable:true, esi:false },
     reimbursement:{ label:"Reimbursement", kind:"earning", taxable:false, esi:false },
     other_earning:{ label:"Other earning", kind:"earning", taxable:true, esi:false },
-    other_deduction:{ label:"Other deduction", kind:"deduction", taxable:false, esi:false }
+    other_deduction:{ label:"Deduction", kind:"deduction", taxable:false, esi:false }
 };
 
 const hrAdjustmentSchema = new mongoose.Schema({
