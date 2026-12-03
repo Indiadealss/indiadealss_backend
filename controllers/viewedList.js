@@ -13,7 +13,8 @@ export const toggleViewed = async (req, res) => {
     const existing = await Viewed.findOne({ userId, propertyId });
 
     if (existing) {
-      
+      // viewed again: move it to the top of "recently viewed" (updatedAt = last viewed)
+      await Viewed.updateOne({ _id: existing._id }, { $set: { updatedAt: new Date() } }, { timestamps: false });
       return res.status(200).json({
         success: true,
         message: "Alreaded Added",
@@ -44,6 +45,7 @@ export const getUserViewed = async (req, res) => {
     const { userId } = req.params;
 
     const data = await Viewed.find({ userId })
+    .sort({ updatedAt: -1 })
     .populate({
          path: "propertyId",
         model: "Property", // 👈 optional (only needed fields)

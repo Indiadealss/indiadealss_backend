@@ -1,5 +1,5 @@
 import express from "express";
-import { getAllProperties, createProperty,getProperty, getPropertyByRera, getPropertyByspid, publishProperty, updateProperty, createPropertyBasic, uploadImage, uploadVideo, updateImageMeta, updatePropertyById, deleteImage, deleteVideo, getProjectNames, getAllProjects, getOnlyProperties, getPendingProperties, approveProperty, rejectProperty } from "../controllers/propertyController.js";
+import { getAllProperties, createProperty,getProperty, getPropertyByRera, getPropertyByspid, publishProperty, updateProperty, createPropertyBasic, uploadImage, uploadVideo, updateImageMeta, updatePropertyById, deleteImage, deleteVideo, getProjectNames, getAllProjects, getSimilarProjects, getOnlyProperties, getPendingProperties, approveProperty, rejectProperty } from "../controllers/propertyController.js";
 import upload from "../config/multers3.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import adminMiddleware from "../middleware/adminMiddleware.js";
@@ -48,5 +48,6 @@ router.delete("/image/:id/:imageId", deleteImage);
 router.delete("/video/:id/:videoId", deleteVideo);
 router.get("/propertyName",getProjectNames);
 router.get("/getAllProjects",getAllProjects)
+router.get("/similar/:npxid", getSimilarProjects);
 
 export default router;

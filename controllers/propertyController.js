@@ -1093,3 +1093,110 @@ export const rejectProperty = async (req, res) => {
   }
 };
 
+
+// ---------- similar projects ----------
+// Projects like the one being viewed, for the "Similar Projects" row on the project page:
+// same city, sector, property kind (residential / commercial), budget and status score higher.
+
+const firstLocation = (loc) => {
+  let l = loc;
+  if (typeof l === "string") {
+    try { l = JSON.parse(l); } catch { return { Address: l }; }
+  }
+  if (Array.isArray(l)) l = l[0];
+  if (typeof l === "string") {
+    try { l = JSON.parse(l); } catch { return { Address: l }; }
+  }
+  return l && typeof l === "object" ? l : {};
+};
+
+const lower = (v) => String(v || "").trim().toLowerCase();
+
+// "Sector 150" from an address, to match projects in the same pocket
+const sectorOf = (loc) => {
+  const m = `${loc.Locality || ""} ${loc.Sector || ""} ${loc.Address || ""}`.match(/sector[\s-]*(\d+[a-z]?)/i);
+  return m ? m[1].toLowerCase() : "";
+};
+
+// Lowest price in rupees from text like "₹ 2.4 - 4.25 Cr", "85 L - 1.2 Cr" or "8500000"; 0 if unknown
+const minPrice = (p) => {
+  const m = String(p || "").replace(/,/g, "").match(/(\d+(?:\.\d+)?)\s*(cr|crore|l|lac|lakh|lakhs|k)?/i);
+  if (!m) return 0;
+  const n = Number(m[1]);
+  let unit = lower(m[2]);
+  // "2.4 - 4.25 Cr": the unit is written once, at the end
+  if (!unit) unit = lower(String(p).match(/(cr|crore|lac|lakh|l)\b/i)?.[1]);
+  const mult = unit.startsWith("c") ? 1e7 : unit.startsWith("l") ? 1e5 : unit === "k" ? 1e3 : 1;
+  const v = n * mult;
+  return v >= 10000 ? v : 0;
+};
+
+const SIMILAR_FIELDS = "npxid projectname projecttitle images location price Possession availabestatus rera property propertyType unitData projectdeveloper updatedAt";
+
+export const getSimilarProjects = async (req, res) => {
+  try {
+    const { npxid } = req.params;
+    const limit = Math.min(Math.max(Number(req.query.limit) || 12, 1), 24);
+    const base = await Property.findOne({ npxid }).select(SIMILAR_FIELDS).lean();
+    if (!base) return res.status(404).json({ success: false, message: "Project not found" });
+
+    const bLoc = firstLocation(base.location);
+    const bCity = lower(bLoc.City);
+    const bSector = sectorOf(bLoc);
+    const bKind = lower(base.property);
+    const bPrice = minPrice(base.price);
+    const bStatus = lower(base.availabestatus);
+    const bDev = lower(base.projectdeveloper);
+
+    const candidates = await Property.find({
+      _id: { $ne: base._id },
+      purpose: "Project",
+      approvalStatus: "approved",
+      npxid: { $exists: true, $ne: "" },
+    }).select(SIMILAR_FIELDS).sort({ updatedAt: -1 }).limit(400).lean();
+
+    const scored = candidates.map((p) => {
+      const loc = firstLocation(p.location);
+      let score = 0;
+      if (bCity && lower(loc.City) === bCity) score += 4;
+      if (bSector && sectorOf(loc) === bSector) score += 2;
+      if (bKind) score += lower(p.property) === bKind ? 3 : -3;
+      const price = minPrice(p.price);
+      if (bPrice && price) {
+        const ratio = Math.max(bPrice, price) / Math.min(bPrice, price);
+        if (ratio <= 1.5) score += 3;
+        else if (ratio <= 2.5) score += 1;
+      }
+      if (bStatus && lower(p.availabestatus) === bStatus) score += 1;
+      if (bDev && lower(p.projectdeveloper) === bDev) score += 1;
+      return { p, loc, score };
+    }).filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || new Date(b.p.updatedAt) - new Date(a.p.updatedAt))
+      .slice(0, limit);
+
+    // only what a card needs
+    const data = scored.map(({ p, loc }) => {
+      const imgs = Array.isArray(p.images) ? p.images : [];
+      const cover = imgs.find((i) => i.type === "cover") || imgs.find((i) => i.type === "general") || imgs[0];
+      return {
+        _id: p._id,
+        npxid: p.npxid,
+        projectname: p.projectname || p.projecttitle || "",
+        image: cover?.src || "",
+        city: loc.City || "",
+        locality: loc.Locality || (sectorOf(loc) ? `Sector ${sectorOf(loc).toUpperCase()}` : ""),
+        address: loc.Address || "",
+        price: p.price || "",
+        Possession: p.Possession || "",
+        availabestatus: p.availabestatus || "",
+        rera: !!p.rera,
+        property: p.property || "",
+        bhk: [...new Set((Array.isArray(p.unitData) ? p.unitData : []).map((u) => u?.specs?.bhk).filter(Boolean))],
+        propertyType: p.propertyType || [],
+      };
+    });
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
