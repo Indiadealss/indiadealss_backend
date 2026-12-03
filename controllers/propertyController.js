@@ -1155,7 +1155,9 @@ export const getSimilarProjects = async (req, res) => {
       npxid: { $exists: true, $ne: "" },
     }).select(SIMILAR_FIELDS).sort({ updatedAt: -1 }).limit(400).lean();
 
-    const scored = candidates.map((p) => {
+    // a card needs a picture: projects without one are left out
+    const hasImage = (p) => Array.isArray(p.images) && p.images.some((i) => i?.src);
+    const scored = candidates.filter(hasImage).map((p) => {
       const loc = firstLocation(p.location);
       let score = 0;
       if (bCity && lower(loc.City) === bCity) score += 4;
