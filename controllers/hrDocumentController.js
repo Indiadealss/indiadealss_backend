@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import HrDocument, { DOC_TYPES } from "../models/hr/HrDocument.js";
 import HrEmployee from "../models/hr/HrEmployee.js";
 import { docStorage, putDoc, getDoc, deleteDoc } from "../utils/hrDocStore.js";
+import { tenantInfo } from "../config/hrTenant.js";
 
 // Employee documents. The HR admin sees, uploads and deletes everyone's; an employee sees and uploads
 // only their own and can't delete (so HR keeps the record).
@@ -65,7 +66,7 @@ export const uploadDocument = async (req, res) => {
         if (!DOC_TYPES.includes(type)) return res.status(400).json({ message: "Pick the document type" });
 
         const storage = docStorage();
-        const key = `hr-documents/${id}/${crypto.randomUUID()}${ALLOWED[req.file.mimetype]}`;
+        const key = `${tenantInfo().docsPrefix}/${id}/${crypto.randomUUID()}${ALLOWED[req.file.mimetype]}`;
         await putDoc(storage, key, req.file.buffer, req.file.mimetype);
         const name = path.basename(String(req.file.originalname || "document")).replace(/[^\w.\- ()]/g, "_").slice(0, 120) || "document";
         try {

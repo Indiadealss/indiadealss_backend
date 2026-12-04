@@ -34,6 +34,7 @@ import featuredPropertyRoutes from "./routes/featuredPropertyRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import formSubmissionRoutes from "./routes/formSubmissionRoutes.js";
 import hrRoutes from "./routes/hrRoutes.js";
+import { tenantScope } from "./config/hrTenant.js";
 
 dotenv.config();
 connectDB();
@@ -59,6 +60,9 @@ const allowedOrigins = [
   "http://localhost:5190",
   "https://indiadeals-hr.vercel.app",   // indiadeals_hr
   "https://indiadeals-hr.vercel.app/",
+  "https://brandsdoor-hr.vercel.app",    // brandsdoor_hr (change if deployed elsewhere, or set HR_BRANDSDOOR_ORIGIN)
+  "http://localhost:5191",               // brandsdoor_hr dev server
+  ...(process.env.HR_BRANDSDOOR_ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean),
   "http://localhost:3000" ,   // 🔥 ADD THIS (react)
   "http://192.168.1.34:5000"
 ];
@@ -102,7 +106,9 @@ app.use("/api/team-members", teamMemberRoutes);
 app.use("/api/verification", verificationRoutes);
 app.use("/api/featured", featuredPropertyRoutes);
 app.use("/api/admin", adminRoutes);
-app.use("/api/hr", hrRoutes);
+// HR portals: same API, one database per company
+app.use("/api/hr", tenantScope("indiadeals"), hrRoutes);
+app.use("/api/hr-brandsdoor", tenantScope("brandsdoor"), hrRoutes);
 
 //app.listen(process.env.PORT, () => console.log(`Server running on :${process.env.PORT}`));
 

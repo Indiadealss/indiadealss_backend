@@ -1,6 +1,7 @@
 import { CRM_COLLECTIONS, CrmModels, CrmCompany } from "../models/hr/HrCrm.js";
 import HrEmployee from "../models/hr/HrEmployee.js";
 import { crmId, phone10 } from "../utils/crmLeads.js";
+import { tenantInfo } from "../config/hrTenant.js";
 
 // Shared IndiaDeals CRM data. Who sees and changes what:
 //   Admin          everything; the only role that assigns leads and deletes leads / properties / clients / deals
@@ -90,7 +91,7 @@ const leadAllowed = async (req, leadIds) => {
     return n === wanted.length;
 };
 
-const DEFAULT_COMPANY = { name: "IndiaDeals", tagline: "Real Estate Advisory", phone: "", email: "", address: "", rera: "", gst: "" };
+const defaultCompany = () => ({ name: tenantInfo().company, tagline: "Real Estate Advisory", phone: "", email: "", address: "", rera: "", gst: "" });
 
 export const getCrmData = async (req, res) => {
     try {
@@ -101,7 +102,7 @@ export const getCrmData = async (req, res) => {
             out[col] = await q;
         }
         const company = await CrmCompany.findOne({ key: "company" }).lean();
-        res.json({ ...out, company: { ...DEFAULT_COMPANY, ...(company?.data || {}) }, access: req.crm });
+        res.json({ ...out, company: { ...defaultCompany(), ...(company?.data || {}) }, access: req.crm });
     } catch (err) { serverError(res, err); }
 };
 
@@ -168,7 +169,7 @@ export const updateCrmCompany = async (req, res) => {
         if (!req.crm.admin) return res.status(403).json({ message: "Only the CRM admin can change the company profile" });
         const data = clean(req.body || {});
         const doc = await CrmCompany.findOneAndUpdate({ key: "company" }, { $set: { data } }, { upsert: true, new: true }).lean();
-        res.json({ company: { ...DEFAULT_COMPANY, ...doc.data } });
+        res.json({ company: { ...defaultCompany(), ...doc.data } });
     } catch (err) { serverError(res, err); }
 };
 

@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
 import hrDB from "../../config/hrDb.js";
+import { tenantInfo } from "../../config/hrTenant.js";
 
 // Company-wide attendance and pay rules. A single document with key "company".
 const hrSettingsSchema = new mongoose.Schema({
     key:{ type:String, required:true, unique:true, default:"company" },
-    company:{ type:String, default:"IndiaDeals" },
+    company:{ type:String, default:() => tenantInfo().company },
     sites:{ type:[String], default:["Head office"] },
     // dropdown choices on the employee form; HR edits them in Settings, and a new value typed on the form is added here
     departments:{ type:[String], default:["Sales", "Pre-sales", "Marketing", "CRM", "Channel Partners", "Accounts", "HR & Admin", "Operations", "IT"] },

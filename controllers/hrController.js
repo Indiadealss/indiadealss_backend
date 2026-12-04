@@ -12,6 +12,7 @@ import { HrRequest, HrPost } from "../models/hr/HrPortal.js";
 import { monthLocked, rangeLocked } from "./hrPayrollController.js";
 import { cleanStructure, shiftWindow, structureTotal } from "../utils/hrPayroll.js";
 import makeHrSample from "../utils/hrSample.js";
+import { tenantInfo } from "../config/hrTenant.js";
 import { deleteEmployeeDocuments } from "./hrDocumentController.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -73,7 +74,7 @@ export const updateHrSettings = async (req, res) => {
   try {
     const b = req.body || {};
     const update = {};
-    if (b.company !== undefined) update.company = String(b.company).trim() || "IndiaDeals";
+    if (b.company !== undefined) update.company = String(b.company).trim() || tenantInfo().company;
     if (Array.isArray(b.sites)) update.sites = b.sites.map((s) => String(s).trim()).filter(Boolean);
     if (Array.isArray(b.departments)) update.departments = [...new Set(b.departments.map((s) => String(s).trim().slice(0, 80)).filter(Boolean))];
     if (Array.isArray(b.designationMap)) {
@@ -695,7 +696,7 @@ export const clearHrSample = async (req, res) => {
       HrUser.deleteMany({ employee: { $in: ids } })
     ]);
     // rules and holidays stay, only the sample company name goes
-    await HrSettings.updateOne({ key: "company", sample: true }, { $set: { sample: false, company: "IndiaDeals" } });
+    await HrSettings.updateOne({ key: "company", sample: true }, { $set: { sample: false, company: tenantInfo().company } });
     res.json({ message: "Sample data cleared", removed: ids.length });
   } catch (err) { serverError(res, err); }
 };

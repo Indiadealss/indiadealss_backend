@@ -1,4 +1,4 @@
-import express from "express";
+import { tenantRouter } from "../config/hrTenant.js";
 import hrAuthMiddleware, { requireHrAdmin as admin } from "../middleware/hrAuthMiddleware.js";
 import { listDocuments, receiveDocument, uploadDocument, downloadDocument, removeDocument } from "../controllers/hrDocumentController.js";
 import { requireCrm, getCrmData, createCrmRecords, updateCrmRecords, deleteCrmRecords, updateCrmCompany, importCrmData } from "../controllers/hrCrmController.js";
@@ -27,7 +27,8 @@ import {
   listPosts, createPost, likePost, deletePost,
 } from "../controllers/hrPortalController.js";
 
-const router = express.Router();
+// handlers run in the request's company (IndiaDeals on /api/hr, Brandsdoor on /api/hr-brandsdoor)
+const router = tenantRouter();
 
 router.post("/auth/login", hrLogin);
 router.post("/auth/verify-otp", hrVerifyOtp);

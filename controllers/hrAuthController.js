@@ -5,7 +5,8 @@ import mongoose from "mongoose";
 import HrUser from "../models/hr/HrUser.js";
 import HrOtp from "../models/hr/HrOtp.js";
 import { sendOtpText } from "../utils/otpHelper.js";
-import { HR_COOKIE, hrJwtSecret, loadHrEmployee } from "../middleware/hrAuthMiddleware.js";
+import { hrCookie, hrJwtSecret, loadHrEmployee } from "../middleware/hrAuthMiddleware.js";
+import { currentTenant } from "../config/hrTenant.js";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -18,8 +19,8 @@ const cookieOptions = {
 };
 
 const startSession = (res, user, employee) => {
-  const token = jwt.sign({ hr_user_id: user._id }, hrJwtSecret(), { expiresIn: "12h" });
-  res.cookie(HR_COOKIE, token, cookieOptions);
+  const token = jwt.sign({ hr_user_id: user._id, t: currentTenant() }, hrJwtSecret(), { expiresIn: "12h" });
+  res.cookie(hrCookie(), token, cookieOptions);
   res.status(200).json({ user, employee });
 };
 
@@ -227,6 +228,6 @@ export const hrMe = async (req, res) => {
 
 export const hrLogout = async (req, res) => {
   const { maxAge, ...opts } = cookieOptions;
-  res.clearCookie(HR_COOKIE, opts);
+  res.clearCookie(hrCookie(), opts);
   res.json({ message: "Logged out" });
 };

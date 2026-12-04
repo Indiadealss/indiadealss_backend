@@ -1,3 +1,4 @@
+import { tenantInfo } from "../config/hrTenant.js";
 // Sample company for the HR app. Produces marked example records (sample: true)
 // so a fresh install opens in a working state. Employees are referenced by `code`;
 // the controller swaps codes for real employee ids when it saves them.
@@ -22,7 +23,7 @@ export default function makeHrSample(todayISO) {
   const r = rng(20261022);
   const year = todayISO.slice(0, 4);
   const settings = {
-    company: "IndiaDeals Realty (sample)",
+    company: `${tenantInfo().company} (sample)`,
     sites: ["Head office, Greater Noida", "Noida Extension site", "Yamuna Expressway site", "Sector 150 Noida site"],
     weeklyOff: [0, 6],
     holidays: [
