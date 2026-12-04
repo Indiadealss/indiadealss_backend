@@ -30,7 +30,7 @@ export const addWebsiteLeadToCrm = async ({ name, phone, email, project, message
         const id = crmId("l");
         await leads.create({
             id, name: text(name) || "Website visitor", phone: text(phone), phone10: p10, email: text(email),
-            source: "Website", status: "New", priority: "Warm",
+            source: "Website", status: "New", priority: "Interested",
             listing: /rent/i.test(purpose || "") ? "Rent" : "Buy", propertyType: "", bhk: null, budget: 0,
             city: text(city), locality: text(address), project: text(project),
             requirement: [text(message), text(purpose) && `Purpose: ${text(purpose)}`, page && `Page: ${page}`].filter(Boolean).join(" · "),
