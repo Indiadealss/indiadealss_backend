@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { BrandsdoorCrmUser as CrmUser, BrandsdoorCrmOtp as CrmOtp, CRM_USER_ROLES } from "../models/crm/BrandsdoorCrmUser.js";
 import { CrmModels } from "../models/hr/HrCrm.js";
-import { sendOtpText } from "../utils/otpHelper.js";
+import { sendBrandsdoorCrmOtp } from "../utils/otpHelper.js";
 
 // Brandsdoor CRM login (its own users, not Brandsdoor HR): login ID + password, then an OTP sent by SMS
 // to the user's mobile. The session is the httpOnly cookie "bd_crm_token".
@@ -45,7 +45,7 @@ async function sendLoginOtp(doc) {
         console.log(`[Brandsdoor CRM login OTP] ${doc.mobile}: ${code}`);
         return;
     }
-    await sendOtpText(doc.mobile, code);
+    await sendBrandsdoorCrmOtp(doc.mobile, code);
 }
 
 const startSession = async (res, user) => {
