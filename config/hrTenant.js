@@ -15,13 +15,16 @@ export const TENANTS = {
         cookie: "hr_token",
         orgUsername: () => process.env.HR_ORG_USERNAME || "Indiadeals",
         docsPrefix: "hr-documents",
+        crmTagline: "Real Estate Advisory",
     },
+    // Brandsdoor CRM (brandsdoor_crm app) also lives here, so its leads are in "hr_brandsdoor" too
     brandsdoor: {
         key: "brandsdoor",
         company: "Brandsdoor",
         cookie: "hr_bd_token",
         orgUsername: () => process.env.HR_BRANDSDOOR_ORG_USERNAME || "Brandsdoor",
         docsPrefix: "hr-documents/brandsdoor",
+        crmTagline: "Your Digital Friend",
     },
 };
 export const DEFAULT_TENANT = "indiadeals";

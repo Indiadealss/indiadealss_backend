@@ -3,6 +3,7 @@ import cors from "cors";
 import multer from "multer";
 import { submitForm, getFormSubmissions } from "../controllers/formSubmissionController.js";
 import { createPlotApplication, markPlotApplicationPaid, getPlotApplications } from "../controllers/plotApplicationController.js";
+import { createBrandsdoorEnquiry } from "../controllers/brandsdoorEnquiryController.js";
 import formUpload from "../config/formUpload.js";
 
 const router = express.Router();
@@ -52,6 +53,9 @@ const plotDocuments = (req,res,next) => {
 // upload.none() lets the form be sent as JSON, urlencoded, or multipart/form-data
 router.post("/submit", checkApiKey, upload.none(), submitForm);
 router.get("/list", checkApiKey, getFormSubmissions);
+
+// brandsdoor.in enquiry -> Brandsdoor CRM (database hr_brandsdoor)
+router.post("/brandsdoor-enquiry", checkApiKey, upload.none(), createBrandsdoorEnquiry);
 
 // Plot booking micro-site: application with documents → MongoDB + S3 + Google Sheet
 router.post("/plot-application", requireApiKey, plotDocuments, createPlotApplication);

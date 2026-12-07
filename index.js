@@ -34,6 +34,7 @@ import featuredPropertyRoutes from "./routes/featuredPropertyRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import formSubmissionRoutes from "./routes/formSubmissionRoutes.js";
 import hrRoutes from "./routes/hrRoutes.js";
+import brandsdoorCrmRoutes from "./routes/brandsdoorCrmRoutes.js";
 import { tenantScope } from "./config/hrTenant.js";
 
 dotenv.config();
@@ -63,6 +64,9 @@ const allowedOrigins = [
   "https://brandsdoor-hr.vercel.app",    // brandsdoor_hr (change if deployed elsewhere, or set HR_BRANDSDOOR_ORIGIN)
   "http://localhost:5191",               // brandsdoor_hr dev server
   ...(process.env.HR_BRANDSDOOR_ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean),
+  "https://brandsdoor-crm.vercel.app",   // brandsdoor_crm (change if deployed elsewhere, or set BRANDSDOOR_CRM_ORIGIN)
+  "http://localhost:5192",               // brandsdoor_crm dev server
+  ...(process.env.BRANDSDOOR_CRM_ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean),
   "http://localhost:3000" ,   // 🔥 ADD THIS (react)
   "http://192.168.1.34:5000"
 ];
@@ -109,6 +113,8 @@ app.use("/api/admin", adminRoutes);
 // HR portals: same API, one database per company
 app.use("/api/hr", tenantScope("indiadeals"), hrRoutes);
 app.use("/api/hr-brandsdoor", tenantScope("brandsdoor"), hrRoutes);
+// Brandsdoor CRM: own logins (made in the CRM's /admin panel), data in Brandsdoor's database
+app.use("/api/brandsdoor-crm", tenantScope("brandsdoor"), brandsdoorCrmRoutes);
 
 //app.listen(process.env.PORT, () => console.log(`Server running on :${process.env.PORT}`));
 

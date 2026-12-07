@@ -1,7 +1,7 @@
 import { CRM_COLLECTIONS, CrmModels, CrmCompany } from "../models/hr/HrCrm.js";
 import HrEmployee from "../models/hr/HrEmployee.js";
 import { crmId, phone10 } from "../utils/crmLeads.js";
-import { tenantInfo } from "../config/hrTenant.js";
+import { currentTenant, tenantInfo } from "../config/hrTenant.js";
 
 // Shared IndiaDeals CRM data. Who sees and changes what:
 //   Admin          everything; the only role that assigns leads and deletes leads / properties / clients / deals
@@ -22,6 +22,8 @@ const serverError = (res, err) => {
 
 // req.crm = { me, role, admin, seeAll }
 export const requireCrm = (req, res, next) => {
+    // Brandsdoor CRM has its own logins (/api/brandsdoor-crm); HR logins can't reach its data
+    if (currentTenant() === "brandsdoor") return res.status(403).json({ message: "Brandsdoor CRM has its own login. Sign in at the CRM." });
     if (req.hrUser?.role === "admin") {
         req.crm = { me: "", role: "Admin", admin: true, seeAll: true };
         return next();
@@ -91,7 +93,7 @@ const leadAllowed = async (req, leadIds) => {
     return n === wanted.length;
 };
 
-const defaultCompany = () => ({ name: tenantInfo().company, tagline: "Real Estate Advisory", phone: "", email: "", address: "", rera: "", gst: "" });
+const defaultCompany = () => ({ name: tenantInfo().company, tagline: tenantInfo().crmTagline || "", phone: "", email: "", address: "", rera: "", gst: "" });
 
 export const getCrmData = async (req, res) => {
     try {
@@ -179,7 +181,8 @@ export const importCrmData = async (req, res) => {
         if (!req.crm.admin) return res.status(403).json({ message: "Only the CRM admin can import data" });
         const data = req.body?.data || {};
         if (!Array.isArray(data.leads)) return res.status(400).json({ message: "This isn't a CRM backup file" });
-        const team = new Set((await HrEmployee.find({ crmAccess: true }, { _id: 1 }).lean()).map((e) => String(e._id)));
+        // Brandsdoor CRM passes its own logins; IndiaDeals CRM's team is HR employees with CRM access
+        const team = new Set(req.crmTeamIds || (await HrEmployee.find({ crmAccess: true }, { _id: 1 }).lean()).map((e) => String(e._id)));
         const counts = {};
         for (const col of CRM_COLLECTIONS) {
             const list = Array.isArray(data[col]) ? data[col] : [];
