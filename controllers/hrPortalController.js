@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import HrEmployee from "../models/hr/HrEmployee.js";
 import HrAttendance from "../models/hr/HrAttendance.js";
 import HrSettings from "../models/hr/HrSettings.js";
+import { CrmModels } from "../models/hr/HrCrm.js";
 import { HrRequest, REQUEST_TYPES, HrPost, BADGES } from "../models/hr/HrPortal.js";
 import { rangeLocked } from "./hrPayrollController.js";
 
@@ -45,15 +46,23 @@ export const getDirectory = async (req, res) => {
 
 // ---------- CRM team ----------
 // Employees with CRM access, as the CRM's team list. Only CRM users (and the HR admin) can read it.
+// Someone whose CRM access (or employee record) was turned off stays in the list as inactive while
+// they still hold leads, clients, tasks or timeline entries, so their name stays on that data.
 
 export const getCrmTeam = async (req, res) => {
   try {
     if (isEmployee(req) && !req.hrEmployee?.crmAccess) return res.status(403).json({ message: "CRM access isn't turned on for you" });
-    const list = await HrEmployee.find({ crmAccess: true }).select("code name email phone dept designation crmRole target active").sort({ name: 1 });
+    const [assigned, clients, tasks, wrote] = await Promise.all([
+      CrmModels.leads.distinct("assignedTo"), CrmModels.clients.distinct("assignedTo"),
+      CrmModels.tasks.distinct("assignedTo"), CrmModels.activities.distinct("by"),
+    ]);
+    const withData = [...new Set([...assigned, ...clients, ...tasks, ...wrote].map(String))].filter((id) => mongoose.isValidObjectId(id));
+    const list = await HrEmployee.find({ $or: [{ crmAccess: true }, { _id: { $in: withData } }] })
+      .select("code name email phone dept designation crmRole target active crmAccess").sort({ name: 1 });
     res.json({
       team: list.map((e) => ({
         id: String(e._id), code: e.code, name: e.name, email: e.email, phone: e.phone, dept: e.dept, designation: e.designation,
-        role: e.crmRole, target: e.target || 0, active: e.active
+        role: e.crmRole, target: e.target || 0, active: e.active && e.crmAccess
       }))
     });
   } catch (err) { serverError(res, err); }

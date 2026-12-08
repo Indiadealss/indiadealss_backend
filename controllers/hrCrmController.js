@@ -1,7 +1,8 @@
 import { CRM_COLLECTIONS, CrmModels, CrmCompany } from "../models/hr/HrCrm.js";
 import HrEmployee from "../models/hr/HrEmployee.js";
 import { crmId, phone10 } from "../utils/crmLeads.js";
-import { currentTenant, tenantInfo } from "../config/hrTenant.js";
+import { tenantInfo } from "../config/hrTenant.js";
+import { notifyLeadsAssigned } from "../utils/crmAssignSms.js";
 
 // Shared IndiaDeals CRM data. Who sees and changes what:
 //   Admin          everything; the only role that assigns leads and deletes leads / properties / clients / deals
@@ -11,8 +12,10 @@ import { currentTenant, tenantInfo } from "../config/hrTenant.js";
 //                  all properties and clients
 
 const MAX_BULK = 5000;
-const ADMIN_DELETE = new Set(["leads", "properties", "clients", "deals"]);
-const PREFIX = { leads: "l", properties: "p", clients: "c", deals: "d", visits: "v", tasks: "t", activities: "a" };
+const ADMIN_DELETE = new Set(["leads", "properties", "clients", "deals", "places"]);
+const PREFIX = { leads: "l", properties: "p", clients: "c", deals: "d", visits: "v", tasks: "t", activities: "a", places: "pl" };
+// shared by everyone, not tied to a lead
+const SHARED = new Set(["properties", "clients", "places"]);
 const LEAD_LINKED = { visits: "agentId", tasks: "assignedTo", deals: "agentId" };
 
 const serverError = (res, err) => {
@@ -22,8 +25,6 @@ const serverError = (res, err) => {
 
 // req.crm = { me, role, admin, seeAll }
 export const requireCrm = (req, res, next) => {
-    // Brandsdoor CRM has its own logins (/api/brandsdoor-crm); HR logins can't reach its data
-    if (currentTenant() === "brandsdoor") return res.status(403).json({ message: "Brandsdoor CRM has its own login. Sign in at the CRM." });
     if (req.hrUser?.role === "admin") {
         req.crm = { me: "", role: "Admin", admin: true, seeAll: true };
         return next();
@@ -60,7 +61,7 @@ const myLeadIds = async (me) => (await CrmModels.leads.find({ assignedTo: me }, 
 // Mongo filter for the records this user may see in a collection
 const scope = async (req, col) => {
     const { me, seeAll } = req.crm;
-    if (seeAll || col === "properties" || col === "clients") return {};
+    if (seeAll || SHARED.has(col)) return {};
     if (col === "leads") return { assignedTo: me };
     const ids = await myLeadIds(me);
     if (col === "activities") return { leadId: { $in: ids } };
@@ -127,6 +128,7 @@ export const createCrmRecords = async (req, res) => {
         }));
         await CrmModels[col].insertMany(docs, { ordered: false });
         res.status(201).json({ items: docs.map(({ _id, ...d }) => d) });
+        if (col === "leads") notifyLeadsAssigned(docs, req.crm.me);
     } catch (err) {
         if (err.code === 11000) return res.status(409).json({ message: "Some records already exist. Reload and try again." });
         serverError(res, err);
@@ -146,9 +148,14 @@ export const updateCrmRecords = async (req, res) => {
             return res.status(403).json({ message: "You can only link this to leads assigned to you" });
         }
         const filter = { ...(await scope(req, col)), id: { $in: ids } };
+        // leads whose owner this change replaces (for the lead-assigned SMS)
+        const reassigned = col === "leads" && patch.assignedTo
+            ? await CrmModels.leads.find({ ...filter, assignedTo: { $ne: patch.assignedTo } }, { id: 1, name: 1 }).lean()
+            : [];
         const r = await CrmModels[col].updateMany(filter, { $set: patch });
         if (r.matchedCount < ids.length) return res.status(403).json({ message: "Some of these records aren't yours or no longer exist" });
         res.json({ updated: r.modifiedCount });
+        if (reassigned.length) notifyLeadsAssigned(reassigned.map((l) => ({ ...l, name: patch.name ?? l.name, assignedTo: patch.assignedTo })), req.crm.me);
     } catch (err) { serverError(res, err); }
 };
 
@@ -181,8 +188,8 @@ export const importCrmData = async (req, res) => {
         if (!req.crm.admin) return res.status(403).json({ message: "Only the CRM admin can import data" });
         const data = req.body?.data || {};
         if (!Array.isArray(data.leads)) return res.status(400).json({ message: "This isn't a CRM backup file" });
-        // Brandsdoor CRM passes its own logins; IndiaDeals CRM's team is HR employees with CRM access
-        const team = new Set(req.crmTeamIds || (await HrEmployee.find({ crmAccess: true }, { _id: 1 }).lean()).map((e) => String(e._id)));
+        // the CRM team is the HR employees with CRM access
+        const team = new Set((await HrEmployee.find({ crmAccess: true }, { _id: 1 }).lean()).map((e) => String(e._id)));
         const counts = {};
         for (const col of CRM_COLLECTIONS) {
             const list = Array.isArray(data[col]) ? data[col] : [];

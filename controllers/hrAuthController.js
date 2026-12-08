@@ -4,9 +4,9 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import HrUser from "../models/hr/HrUser.js";
 import HrOtp from "../models/hr/HrOtp.js";
-import { sendOtpText } from "../utils/otpHelper.js";
+import { sendOtpText, sendBrandsdoorCrmOtp } from "../utils/otpHelper.js";
 import { hrCookie, hrJwtSecret, loadHrEmployee } from "../middleware/hrAuthMiddleware.js";
-import { currentTenant } from "../config/hrTenant.js";
+import { currentTenant, tenantInfo } from "../config/hrTenant.js";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -51,7 +51,9 @@ async function sendLoginOtp(doc) {
     console.log(`[HR login OTP] ${doc.mobile}: ${code}`);
     return;
   }
-  await sendOtpText(doc.mobile, code);
+  // the Brandsdoor CRM login has its own SMS template (Brandsdoor's sender); everything else uses the shared one
+  if (currentTenant() === "brandsdoor" && doc.app === "crm") await sendBrandsdoorCrmOtp(doc.mobile, code);
+  else await sendOtpText(doc.mobile, code);
 }
 
 // Employee login: username + employee code + password, then OTP. app: "hr" (default) or "crm".
@@ -150,7 +152,8 @@ export const hrResendOtp = async (req, res) => {
   }
 };
 
-// HR admin login: username + password only
+// HR admin login: username + password, then an OTP to the mobile saved on the admin login.
+// For a company with adminOtp (IndiaDeals) the OTP is required: without a mobile the admin can't sign in.
 export const hrAdminLogin = async (req, res) => {
   try {
     const { username, password } = req.body || {};
@@ -166,9 +169,15 @@ export const hrAdminLogin = async (req, res) => {
 
     // with a mobile saved on the admin account, the admin also needs the OTP
     const mobile = otpOn() && mobileOf(user.phone);
-    if (!mobile) return startSession(res, user, null);
+    const required = otpOn() && tenantInfo().adminOtp;
+    // local testing (HR_OTP_CONSOLE=true, not production): no mobile needed, the OTP is printed in the server log
+    const consoleOtp = !isProd && process.env.HR_OTP_CONSOLE === "true";
+    if (!mobile && required && !consoleOtp) {
+      return res.status(403).json({ message: "The admin login needs an OTP, but no mobile number is saved on it. Set it on the server: node scripts/createHrAdmin.js <username> <code> <password> --phone=98XXXXXXXX" });
+    }
+    if (!mobile && !required) return startSession(res, user, null);
     await HrOtp.deleteMany({ user: user._id });
-    const otp = new HrOtp({ user: user._id, app: "hr-admin", mobile, codeHash: "-", expiresAt: new Date() });
+    const otp = new HrOtp({ user: user._id, app: "hr-admin", mobile: mobile || "0000000000", codeHash: "-", expiresAt: new Date() });
     try {
       await sendLoginOtp(otp);
     } catch (err) {
@@ -176,7 +185,7 @@ export const hrAdminLogin = async (req, res) => {
       console.error("admin login OTP SMS failed:", err.message);
       return res.status(502).json({ message: "Couldn't send the OTP SMS. Try again in a minute." });
     }
-    res.status(200).json({ otpRequired: true, challenge: String(otp._id), mobile: maskMobile(mobile), expiresIn: OTP_TTL_MS / 1000 });
+    res.status(200).json({ otpRequired: true, challenge: String(otp._id), mobile: mobile ? maskMobile(mobile) : "the server log (local testing)", expiresIn: OTP_TTL_MS / 1000 });
   } catch (err) {
     console.error("hrAdminLogin error:", err);
     res.status(500).json({ message: "Server error" });
@@ -192,6 +201,7 @@ export const hrSetAdminPhone = async (req, res) => {
       return res.status(400).json({ message: "Current password is wrong" });
     }
     const mobile = String(phone).trim() ? mobileOf(phone) : "";
+    if (!mobile && tenantInfo().adminOtp) return res.status(400).json({ message: "The admin login needs an OTP. Enter a 10-digit mobile number." });
     if (mobile === null) return res.status(400).json({ message: "Enter a valid 10-digit Indian mobile number" });
     user.phone = mobile;
     await user.save();

@@ -56,26 +56,40 @@ try {
   }
 };
 
-// Brandsdoor CRM login OTP, on Brandsdoor's own SMS account and DLT template.
-// The text must match the registered template exactly (including the space before the full stop).
+// Brandsdoor's own SMS account (sender BDDSPL). Each message must match its DLT template exactly, spaces included.
+const sendBrandsdoorSms = async (mobile, message, templateId) => {
+  const params = {
+    UserID: "Deepubiz",
+    Password: "ynny9542YN",
+    SenderID: "BDDSPL",
+    Phno: mobile,
+    Msg: message,
+    EntityID: "1701169804142775424",
+    TemplateID: templateId,
+  };
+  const response = await axios.get("http://nimbusit.biz/api/SmsApi/SendSingleApi", { params });
+  return response.data;
+};
+
+// Brandsdoor CRM login OTP
 export const sendBrandsdoorCrmOtp = async (mobile, otp) => {
   try {
-    const params = {
-      UserID: "Deepubiz",
-      Password: "ynny9542YN",
-      SenderID: "BDDSPL",
-      Phno: mobile,
-      Msg: `OTP for login to crm is ${otp} . Do not share it with anyone. BDDGTL`,
-      EntityID: "1701169804142775424",
-      TemplateID: "1707169944518915650",
-    };
-    const response = await axios.get("http://nimbusit.biz/api/SmsApi/SendSingleApi", { params });
-    console.log("Brandsdoor CRM OTP SMS:", response.data);
+    const data = await sendBrandsdoorSms(mobile, `OTP for login to crm is ${otp} . Do not share it with anyone. BDDGTL`, "1707169944518915650");
+    console.log("Brandsdoor CRM OTP SMS:", data);
     return otp;
   } catch (err) {
     console.error("Error while sending Brandsdoor CRM OTP:", err.message);
     throw new Error("Failed to send OTP: " + err.message);
   }
+};
+
+// Brandsdoor CRM: tell a team member a lead was assigned to them
+export const brandsdoorLeadAssignedText = (name, leadId, clientName) =>
+  `Dear ${name} a lead assigned with you Lead ID: ${leadId} ${clientName} .please Follow Up new client. BRANDSDOOR DIGITAL SERVICES`;
+export const sendBrandsdoorLeadAssignedSms = async (mobile, name, leadId, clientName) => {
+  const data = await sendBrandsdoorSms(mobile, brandsdoorLeadAssignedText(name, leadId, clientName), "1707170000982707023");
+  console.log("Brandsdoor lead-assigned SMS:", data);
+  return data;
 };
 
 export const sendmessage = async (lead,property,propertyOwner) => {

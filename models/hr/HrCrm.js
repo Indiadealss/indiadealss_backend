@@ -5,7 +5,8 @@ import hrDB from "../../config/hrDb.js";
 // The CRM app owns the shape of each record, so the schemas are flexible; every record has a string `id`
 // the app generates (website leads get one from the server) and the fields the server filters on are indexed.
 
-export const CRM_COLLECTIONS = ["leads", "properties", "clients", "deals", "visits", "tasks", "activities"];
+// places: the locations and localities added from the CRM's "Add" buttons ({ city, locality }; locality "" = the location itself)
+export const CRM_COLLECTIONS = ["leads", "properties", "clients", "deals", "visits", "tasks", "activities", "places"];
 
 const flexible = (indexes) => {
     const schema = new mongoose.Schema({
@@ -24,11 +25,12 @@ const INDEXES = {
     visits:["agentId", "leadId", "date"],
     tasks:["assignedTo", "leadId"],
     activities:["leadId", "at"],
+    places:["city"],
 };
 
 const NAMES = {
     leads:"CrmLead", properties:"CrmProperty", clients:"CrmClient", deals:"CrmDeal",
-    visits:"CrmVisit", tasks:"CrmTask", activities:"CrmActivity",
+    visits:"CrmVisit", tasks:"CrmTask", activities:"CrmActivity", places:"CrmPlace",
 };
 
 export const CrmModels = Object.fromEntries(CRM_COLLECTIONS.map((c) => [c, hrDB.model(NAMES[c], flexible(INDEXES[c]))]));

@@ -16,6 +16,8 @@ export const TENANTS = {
         orgUsername: () => process.env.HR_ORG_USERNAME || "Indiadeals",
         docsPrefix: "hr-documents",
         crmTagline: "Real Estate Advisory",
+        // the HR admin must sign in with an OTP (to the mobile on the admin login)
+        adminOtp: true,
     },
     // Brandsdoor CRM (brandsdoor_crm app) also lives here, so its leads are in "hr_brandsdoor" too
     brandsdoor: {

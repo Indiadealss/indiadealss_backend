@@ -34,7 +34,6 @@ import featuredPropertyRoutes from "./routes/featuredPropertyRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import formSubmissionRoutes from "./routes/formSubmissionRoutes.js";
 import hrRoutes from "./routes/hrRoutes.js";
-import brandsdoorCrmRoutes from "./routes/brandsdoorCrmRoutes.js";
 import { tenantScope } from "./config/hrTenant.js";
 
 dotenv.config();
@@ -112,9 +111,8 @@ app.use("/api/featured", featuredPropertyRoutes);
 app.use("/api/admin", adminRoutes);
 // HR portals: same API, one database per company
 app.use("/api/hr", tenantScope("indiadeals"), hrRoutes);
+// (the Brandsdoor CRM signs in here with the Brandsdoor HR login, like the IndiaDeals CRM on /api/hr)
 app.use("/api/hr-brandsdoor", tenantScope("brandsdoor"), hrRoutes);
-// Brandsdoor CRM: own logins (made in the CRM's /admin panel), data in Brandsdoor's database
-app.use("/api/brandsdoor-crm", tenantScope("brandsdoor"), brandsdoorCrmRoutes);
 
 //app.listen(process.env.PORT, () => console.log(`Server running on :${process.env.PORT}`));
 
