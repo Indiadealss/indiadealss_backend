@@ -3,6 +3,7 @@ import HrEmployee from "../models/hr/HrEmployee.js";
 import { crmId, phone10 } from "../utils/crmLeads.js";
 import { tenantInfo } from "../config/hrTenant.js";
 import { notifyLeadsAssigned } from "../utils/crmAssignSms.js";
+import { LIVE_LEAD, hiddenLeadIds, leadDoc, numberMissingLeads, reserveLeadNos, syncLeadCounter } from "../utils/crmLeadNo.js";
 
 // Shared IndiaDeals CRM data. Who sees and changes what:
 //   Admin          everything; the only role that assigns leads and deletes leads / properties / clients / deals
@@ -56,16 +57,19 @@ const colOf = (req, res) => {
     return col;
 };
 
-const myLeadIds = async (me) => (await CrmModels.leads.find({ assignedTo: me }, { id: 1 }).lean()).map((l) => l.id);
+const myLeadIds = async (me) => (await CrmModels.leads.find({ ...LIVE_LEAD, assignedTo: me }, { id: 1 }).lean()).map((l) => l.id);
 
 // Mongo filter for the records this user may see in a collection
 const scope = async (req, col) => {
     const { me, seeAll } = req.crm;
-    if (seeAll || SHARED.has(col)) return {};
-    if (col === "leads") return { assignedTo: me };
+    if (SHARED.has(col)) return {};
+    // a deleted (inactive) lead is shown to nobody, and neither is anything on it
+    if (col === "leads") return seeAll ? { ...LIVE_LEAD } : { ...LIVE_LEAD, assignedTo: me };
+    const notDeleted = { leadId: { $nin: await hiddenLeadIds() } };
+    if (seeAll) return notDeleted;
     const ids = await myLeadIds(me);
     if (col === "activities") return { leadId: { $in: ids } };
-    return { $or: [{ [LEAD_LINKED[col]]: me }, { leadId: { $in: ids } }] };
+    return { $or: [{ [LEAD_LINKED[col]]: me }, { leadId: { $in: ids } }], ...notDeleted };
 };
 
 // Shape a record before it is written: who may assign, phone index, who wrote the timeline entry
@@ -73,6 +77,11 @@ const prepare = (req, col, rec, isNew) => {
     const { me, admin } = req.crm;
     const out = clean(rec);
     delete out.id;
+    delete out.leadNo; // the serial number is the server's
+    // only the database can bring a deleted lead back
+    delete out.active;
+    delete out.deletedAt;
+    delete out.deletedBy;
     if (col === "leads") {
         if (!admin) {
             if (isNew) out.assignedTo = me;
@@ -90,7 +99,7 @@ const leadAllowed = async (req, leadIds) => {
     if (req.crm.seeAll) return true;
     const wanted = [...new Set(leadIds.filter(Boolean))];
     if (!wanted.length) return true;
-    const n = await CrmModels.leads.countDocuments({ id: { $in: wanted }, assignedTo: req.crm.me });
+    const n = await CrmModels.leads.countDocuments({ ...LIVE_LEAD, id: { $in: wanted }, assignedTo: req.crm.me });
     return n === wanted.length;
 };
 
@@ -98,6 +107,7 @@ const defaultCompany = () => ({ name: tenantInfo().company, tagline: tenantInfo(
 
 export const getCrmData = async (req, res) => {
     try {
+        await numberMissingLeads();
         const out = {};
         for (const col of CRM_COLLECTIONS) {
             const q = CrmModels[col].find(await scope(req, col), { _id: 0 }).lean();
@@ -126,6 +136,10 @@ export const createCrmRecords = async (req, res) => {
             ...prepare(req, col, r || {}, true),
             id: typeof r?.id === "string" && /^[\w-]{1,64}$/.test(r.id) ? r.id : crmId(PREFIX[col]),
         }));
+        if (col === "leads") {
+            const first = await reserveLeadNos(docs.length);
+            docs.forEach((d, i) => { docs[i] = leadDoc(first + i, d); });
+        }
         await CrmModels[col].insertMany(docs, { ordered: false });
         res.status(201).json({ items: docs.map(({ _id, ...d }) => d) });
         if (col === "leads") notifyLeadsAssigned(docs, req.crm.me);
@@ -150,7 +164,7 @@ export const updateCrmRecords = async (req, res) => {
         const filter = { ...(await scope(req, col)), id: { $in: ids } };
         // leads whose owner this change replaces (for the lead-assigned SMS)
         const reassigned = col === "leads" && patch.assignedTo
-            ? await CrmModels.leads.find({ ...filter, assignedTo: { $ne: patch.assignedTo } }, { id: 1, name: 1 }).lean()
+            ? await CrmModels.leads.find({ ...filter, assignedTo: { $ne: patch.assignedTo } }, { id: 1, name: 1, leadNo: 1 }).lean()
             : [];
         const r = await CrmModels[col].updateMany(filter, { $set: patch });
         if (r.matchedCount < ids.length) return res.status(403).json({ message: "Some of these records aren't yours or no longer exist" });
@@ -167,8 +181,13 @@ export const deleteCrmRecords = async (req, res) => {
         if (ADMIN_DELETE.has(col) && !req.crm.admin) return res.status(403).json({ message: "Only the CRM admin can delete these" });
         const ids = req.params.id ? [req.params.id] : Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [];
         if (!ids.length) return res.status(400).json({ message: "No records selected" });
-        const r = await CrmModels[col].deleteMany({ ...(await scope(req, col)), id: { $in: ids } });
-        if (col === "leads") await CrmModels.activities.deleteMany({ leadId: { $in: ids } });
+        const filter = { ...(await scope(req, col)), id: { $in: ids } };
+        if (col === "leads") {
+            // a lead is never removed: it turns inactive, stays in the database with its timeline, and the CRM hides it
+            const r = await CrmModels.leads.updateMany(filter, { $set: { active: false, deletedAt: new Date().toISOString(), deletedBy: req.crm.me || "admin" } });
+            return res.json({ deleted: r.modifiedCount });
+        }
+        const r = await CrmModels[col].deleteMany(filter);
         res.json({ deleted: r.deletedCount });
     } catch (err) { serverError(res, err); }
 };
@@ -191,9 +210,13 @@ export const importCrmData = async (req, res) => {
         // the CRM team is the HR employees with CRM access
         const team = new Set((await HrEmployee.find({ crmAccess: true }, { _id: 1 }).lean()).map((e) => String(e._id)));
         const counts = {};
+        // deleted leads stay as they are: a backup can neither remove nor bring them back.
+        // A lead keeps the serial number it already has; the others get new ones.
+        const hidden = new Set(await hiddenLeadIds());
+        const numbers = new Map((await CrmModels.leads.find({ leadNo: { $type: "number" } }, { id: 1, leadNo: 1 }).lean()).map((l) => [l.id, l.leadNo]));
         for (const col of CRM_COLLECTIONS) {
-            const list = Array.isArray(data[col]) ? data[col] : [];
-            if (req.body.replace) await CrmModels[col].deleteMany({});
+            const list = (Array.isArray(data[col]) ? data[col] : []).filter((r) => col !== "leads" || !hidden.has(r?.id));
+            if (req.body.replace) await CrmModels[col].deleteMany(col === "leads" ? LIVE_LEAD : {});
             if (!list.length) { counts[col] = 0; continue; }
             const now = new Date().toISOString();
             const docs = list.filter((r) => r && typeof r === "object").map((r) => {
@@ -202,13 +225,18 @@ export const importCrmData = async (req, res) => {
                 d.createdAt = d.createdAt || now;
                 // people from the old demo team don't exist in HR: leave their work unassigned
                 for (const k of ["assignedTo", "agentId"]) if (k in d && !team.has(String(d[k]))) d[k] = "";
-                if (col === "leads") d.phone10 = phone10(d.phone);
+                if (col === "leads") {
+                    d.phone10 = phone10(d.phone);
+                    delete d.active; delete d.deletedAt; delete d.deletedBy; delete d.leadNo;
+                    return numbers.has(d.id) ? leadDoc(numbers.get(d.id), d) : d;
+                }
                 return d;
             });
             const ops = docs.map((d) => ({ replaceOne: { filter: { id: d.id }, replacement: d, upsert: true } }));
             for (let i = 0; i < ops.length; i += 1000) await CrmModels[col].bulkWrite(ops.slice(i, i + 1000), { ordered: false });
             counts[col] = docs.length;
         }
+        if (counts.leads) { await syncLeadCounter(); await numberMissingLeads(); }
         if (data.company && typeof data.company === "object") {
             await CrmCompany.findOneAndUpdate({ key: "company" }, { $set: { data: clean(data.company) } }, { upsert: true });
         }

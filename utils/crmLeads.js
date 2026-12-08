@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { CrmModels } from "../models/hr/HrCrm.js";
 import { runAsTenant } from "../config/hrTenant.js";
+import { LIVE_LEAD, reserveLeadNos } from "./crmLeadNo.js";
 
 export const phone10 = (p) => String(p || "").replace(/\D/g, "").slice(-10);
 export const crmId = (prefix) => prefix + Date.now().toString(36) + crypto.randomBytes(3).toString("hex");
@@ -18,7 +19,7 @@ export const addWebsiteLeadToCrm = async ({ name, phone, email, project, message
         const label = text(project) || "a property";
         const { leads, activities } = CrmModels;
 
-        const open = await leads.findOne({ phone10: p10, status: { $nin: ["Won", "Lost"] } }).sort({ createdAt: -1 });
+        const open = await leads.findOne({ ...LIVE_LEAD, phone10: p10, status: { $nin: ["Won", "Lost"] } }).sort({ createdAt: -1 });
         if (open) {
             await leads.updateOne({ id: open.id }, { $set: { updatedAt: now, lastEnquiryAt: now } });
             await activities.create({
@@ -30,8 +31,8 @@ export const addWebsiteLeadToCrm = async ({ name, phone, email, project, message
 
         const id = crmId("l");
         await leads.create({
-            id, name: text(name) || "Website visitor", phone: text(phone), phone10: p10, email: text(email),
-            source: "Website", status: "New", priority: "Interested",
+            active: true, leadNo: await reserveLeadNos(), id, name: text(name) || "Website visitor", phone: text(phone), phone10: p10, email: text(email),
+            source: "Website", status: "New", priority: "New Lead",
             listing: /rent/i.test(purpose || "") ? "Rent" : "Buy", propertyType: "", bhk: null, budget: 0,
             city: text(city), locality: text(address), project: text(project),
             requirement: [text(message), text(purpose) && `Purpose: ${text(purpose)}`, page && `Page: ${page}`].filter(Boolean).join(" · "),
@@ -58,7 +59,7 @@ export const addBrandsdoorWebsiteLead = ({ name, phone, email, company, website,
         const note = text(message).slice(0, 2000);
         const { leads, activities } = CrmModels;
 
-        const open = await leads.findOne({ phone10: p10, status: { $nin: ["Won", "Lost"] } }).sort({ createdAt: -1 });
+        const open = await leads.findOne({ ...LIVE_LEAD, phone10: p10, status: { $nin: ["Won", "Lost"] } }).sort({ createdAt: -1 });
         if (open) {
             await leads.updateOne({ id: open.id }, { $set: { updatedAt: now, lastEnquiryAt: now } });
             await activities.create({
@@ -70,9 +71,9 @@ export const addBrandsdoorWebsiteLead = ({ name, phone, email, company, website,
 
         const id = crmId("l");
         await leads.create({
-            id, name: text(name).slice(0, 120) || "Website visitor", phone: text(phone).slice(0, 20), phone10: p10,
+            active: true, leadNo: await reserveLeadNos(), id, name: text(name).slice(0, 120) || "Website visitor", phone: text(phone).slice(0, 20), phone10: p10,
             email: text(email).slice(0, 200), company: text(company).slice(0, 200), website: text(website).slice(0, 300),
-            source: "Website", status: "New", priority: "Interested",
+            source: "Website", status: "New", priority: "New Lead",
             service: text(service).slice(0, 100), budget: 0, city: "",
             requirement: [note, page && `Page: ${text(page).slice(0, 200)}`].filter(Boolean).join("\n"),
             assignedTo: "", nextFollowUp: now.slice(0, 10), tags: ["Website"], lostReason: "", createdAt: now,

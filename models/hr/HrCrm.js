@@ -18,7 +18,7 @@ const flexible = (indexes) => {
 };
 
 const INDEXES = {
-    leads:["assignedTo", "status", "phone10", "createdAt"],
+    leads:["active", "assignedTo", "status", "phone10", "createdAt", "leadNo"],
     properties:["status"],
     clients:["leadId"],
     deals:["agentId", "leadId"],

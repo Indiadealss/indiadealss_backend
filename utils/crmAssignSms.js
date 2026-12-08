@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import HrEmployee from "../models/hr/HrEmployee.js";
 import { currentTenant } from "../config/hrTenant.js";
 import { brandsdoorLeadAssignedText, sendBrandsdoorLeadAssignedSms } from "./otpHelper.js";
+import { leadNoText } from "./crmLeadNo.js";
 
 // Brandsdoor CRM: when a lead gets assigned to someone, SMS them on the mobile from their HR record:
 // "Dear <name> a lead assigned with you Lead ID: <id> <client> .please Follow Up new client. BRANDSDOOR DIGITAL SERVICES"
@@ -17,7 +18,7 @@ const mobileOf = (phone) => {
     return /^[6-9]\d{9}$/.test(digits) ? digits : null;
 };
 
-// leads: [{ id, name, assignedTo }]; by: id of the person who made the change ("" for the HR admin)
+// leads: [{ id, leadNo, name, assignedTo }]; by: id of the person who made the change ("" for the HR admin)
 export const notifyLeadsAssigned = (leads, by) => {
     if (currentTenant() !== "brandsdoor") return;
     const todo = leads.filter((l) => l.assignedTo && String(l.assignedTo) !== String(by || ""));
@@ -32,7 +33,7 @@ export const notifyLeadsAssigned = (leads, by) => {
                 console.warn(`Lead-assigned SMS skipped for lead ${l.id}: no valid mobile on the HR record of ${person?.name || l.assignedTo}`);
                 continue;
             }
-            const args = [mobile, short(person.name), short(l.id, 20), short(l.name)];
+            const args = [mobile, short(person.name), short(leadNoText(l), 20), short(l.name)];
             try {
                 if (!isProd && process.env.HR_OTP_CONSOLE === "true") console.log(`[Lead-assigned SMS] ${mobile}: ${brandsdoorLeadAssignedText(...args.slice(1))}`);
                 else await sendBrandsdoorLeadAssignedSms(...args);

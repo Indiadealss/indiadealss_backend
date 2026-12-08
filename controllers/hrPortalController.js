@@ -53,7 +53,7 @@ export const getCrmTeam = async (req, res) => {
   try {
     if (isEmployee(req) && !req.hrEmployee?.crmAccess) return res.status(403).json({ message: "CRM access isn't turned on for you" });
     const [assigned, clients, tasks, wrote] = await Promise.all([
-      CrmModels.leads.distinct("assignedTo"), CrmModels.clients.distinct("assignedTo"),
+      CrmModels.leads.distinct("assignedTo", { active: { $ne: false } }), CrmModels.clients.distinct("assignedTo"),
       CrmModels.tasks.distinct("assignedTo"), CrmModels.activities.distinct("by"),
     ]);
     const withData = [...new Set([...assigned, ...clients, ...tasks, ...wrote].map(String))].filter((id) => mongoose.isValidObjectId(id));
