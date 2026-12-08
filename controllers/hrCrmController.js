@@ -142,7 +142,8 @@ export const createCrmRecords = async (req, res) => {
         }
         await CrmModels[col].insertMany(docs, { ordered: false });
         res.status(201).json({ items: docs.map(({ _id, ...d }) => d) });
-        if (col === "leads") notifyLeadsAssigned(docs, req.crm.me);
+        // lead-assigned SMS only for a single lead; a bulk upload sends none
+        if (col === "leads" && docs.length === 1) notifyLeadsAssigned(docs, req.crm.me);
     } catch (err) {
         if (err.code === 11000) return res.status(409).json({ message: "Some records already exist. Reload and try again." });
         serverError(res, err);
@@ -163,7 +164,8 @@ export const updateCrmRecords = async (req, res) => {
         }
         const filter = { ...(await scope(req, col)), id: { $in: ids } };
         // leads whose owner this change replaces (for the lead-assigned SMS)
-        const reassigned = col === "leads" && patch.assignedTo
+        // only when one lead is assigned: assigning many at once (bulk) sends no SMS
+        const reassigned = col === "leads" && patch.assignedTo && ids.length === 1
             ? await CrmModels.leads.find({ ...filter, assignedTo: { $ne: patch.assignedTo } }, { id: 1, name: 1, leadNo: 1 }).lean()
             : [];
         const r = await CrmModels[col].updateMany(filter, { $set: patch });

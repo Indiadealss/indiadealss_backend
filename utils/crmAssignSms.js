@@ -6,6 +6,7 @@ import { leadNoText } from "./crmLeadNo.js";
 
 // Brandsdoor CRM: when a lead gets assigned to someone, SMS them on the mobile from their HR record:
 // "Dear <name> a lead assigned with you Lead ID: <id> <client> .please Follow Up new client. BRANDSDOOR DIGITAL SERVICES"
+// Only for one lead at a time: a bulk upload or a bulk assign sends no SMS (the controller decides).
 // Not sent when someone assigns a lead to themselves (an agent adding their own lead).
 // Runs after the response, and a failed SMS never fails the save.
 // HR_OTP_CONSOLE=true (local testing, not production) prints the SMS in the server log instead of sending it.
