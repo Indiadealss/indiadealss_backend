@@ -7,7 +7,7 @@ import { LIVE_LEAD, hiddenLeadIds, leadDoc, numberMissingLeads, reserveLeadNos, 
 
 // Shared IndiaDeals CRM data. Who sees and changes what:
 //   Admin          everything; the only role that assigns leads and deletes leads / properties / clients / deals
-//   Sales Manager  sees and edits everything, cannot assign or delete those
+//   Sales Manager,
 //   Sales Agent,
 //   Telecaller     only the leads assigned to them (and those leads' visits, tasks, deals and timeline);
 //                  all properties and clients
@@ -33,7 +33,7 @@ export const requireCrm = (req, res, next) => {
     const e = req.hrEmployee;
     if (!e?.crmAccess) return res.status(403).json({ message: "CRM access isn't turned on for you. Ask HR to enable it." });
     const role = e.crmRole || "Sales Agent";
-    req.crm = { me: String(e._id), role, admin: role === "Admin", seeAll: role === "Admin" || role === "Sales Manager" };
+    req.crm = { me: String(e._id), role, admin: role === "Admin", seeAll: role === "Admin" };
     next();
 };
 
