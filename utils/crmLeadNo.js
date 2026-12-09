@@ -1,7 +1,7 @@
 import { CrmModels, CrmCompany } from "../models/hr/HrCrm.js";
 import { currentTenant } from "../config/hrTenant.js";
 
-// Every CRM lead gets a simple serial number, `leadNo`: 1, 2, 3 ... (the CRM shows it as 000001).
+// Every CRM lead gets a simple serial number, `leadNo`: 1, 2, 3 ... (the CRM shows it as 01).
 // The record's own `id` stays as it is: visits, tasks, activities and clients link to the lead with it.
 // The counter lives in the company's database (CrmCompany, key "leadNo"), so IndiaDeals and Brandsdoor count separately,
 // and numbers are taken with an atomic $inc: two people adding leads at the same time never get the same number.
@@ -63,5 +63,5 @@ export const numberMissingLeads = async () => {
     return todo.length;
 };
 
-// for messages: 000123 (falls back to the record id for a lead without a number)
-export const leadNoText = (lead) => (Number.isFinite(lead?.leadNo) ? String(lead.leadNo).padStart(6, "0") : String(lead?.id || ""));
+// for messages: 01, 02 ... 123 (falls back to the record id for a lead without a number)
+export const leadNoText = (lead) => (Number.isFinite(lead?.leadNo) ? String(lead.leadNo).padStart(2, "0") : String(lead?.id || ""));
