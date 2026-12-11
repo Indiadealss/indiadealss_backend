@@ -2,6 +2,7 @@ import { tenantRouter } from "../config/hrTenant.js";
 import hrAuthMiddleware, { requireHrAdmin as admin } from "../middleware/hrAuthMiddleware.js";
 import { listDocuments, receiveDocument, uploadDocument, downloadDocument, removeDocument } from "../controllers/hrDocumentController.js";
 import { requireCrm, getCrmData, createCrmRecords, updateCrmRecords, deleteCrmRecords, updateCrmCompany, importCrmData } from "../controllers/hrCrmController.js";
+import { receiveCrmImages, uploadCrmImages, getCrmImage } from "../controllers/hrCrmImageController.js";
 import { listBookings, createBooking, updateBooking, deleteBooking } from "../controllers/hrBookingController.js";
 import { hrLogin, hrVerifyOtp, hrResendOtp, hrAdminLogin, hrMe, hrLogout, hrChangePassword, hrSetAdminPhone } from "../controllers/hrAuthController.js";
 import {
@@ -85,6 +86,9 @@ router.patch("/crm/data/:col", requireCrm, updateCrmRecords);
 router.patch("/crm/data/:col/:id", requireCrm, updateCrmRecords);
 router.delete("/crm/data/:col", requireCrm, deleteCrmRecords);
 router.delete("/crm/data/:col/:id", requireCrm, deleteCrmRecords);
+// property photos
+router.post("/crm/images", requireCrm, receiveCrmImages, uploadCrmImages);
+router.get("/crm/images/:storage/:file", requireCrm, getCrmImage);
 
 router.get("/requests", listRequests);
 router.post("/requests", createRequest);

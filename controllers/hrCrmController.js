@@ -89,6 +89,11 @@ const prepare = (req, col, rec, isNew) => {
         }
         if (out.phone !== undefined) out.phone10 = phone10(out.phone);
     }
+    // property photos: only names our upload made ("s3/<uuid>.webp"), at most 20
+    if (col === "properties" && out.images !== undefined) {
+        out.images = (Array.isArray(out.images) ? out.images : []).map(String)
+            .filter((x) => /^(s3|local)\/[a-f0-9-]{36}\.webp$/.test(x)).slice(0, 20);
+    }
     if (col === "activities" && isNew) out.by = me || out.by || "";
     out.updatedAt = new Date().toISOString();
     return out;
