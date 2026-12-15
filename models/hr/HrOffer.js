@@ -19,6 +19,7 @@ const hrOfferSchema = new mongoose.Schema({
     designation:{ type:String, trim:true, required:true },
     status:{ type:String, enum:OFFER_STATUSES, default:"Draft" },
     createdBy:{ type:String, default:"" },
+    emailedAt:{ type:Date, default:null }, // last time the letter was emailed to the candidate
 },{timestamps:true});
 hrOfferSchema.index({ createdAt:-1 });
 hrOfferSchema.set("toJSON", hrToJSON);

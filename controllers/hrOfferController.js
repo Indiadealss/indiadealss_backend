@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 import { HrOffer, HrOfferDefaults, OFFER_FIELDS, OFFER_STATUSES, DEFAULT_FIELDS } from "../models/hr/HrOffer.js";
+import { offerMailReady, sendOfferMail } from "../utils/hrMail.js";
+import { tenantInfo } from "../config/hrTenant.js";
 
 // Offer letters (HR admin only): candidate details are saved here; the portal prints the letter.
 
@@ -51,6 +53,40 @@ export const deleteOffer = async (req, res) => {
     await HrOffer.deleteOne({ _id: req.params.id });
     res.json({ ok: true });
   } catch (err) { serverError(res, err); }
+};
+
+// Email the offer letter to the candidate. The PDF is made in the browser (the same letter that prints)
+// and sent here to attach. A Draft letter becomes "Sent".
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const dmy = (d) => { const m = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(d || ""); };
+
+export const emailOffer = async (req, res) => {
+  try {
+    if (!offerMailReady()) return res.status(400).json({ message: `Email isn't set up on the server for ${tenantInfo().company} HR` });
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: "Offer letter not found" });
+    const offer = await HrOffer.findById(req.params.id);
+    if (!offer) return res.status(404).json({ message: "Offer letter not found" });
+    const to = String(offer.email || "").trim();
+    if (!EMAIL_RE.test(to)) return res.status(400).json({ message: `${offer.name} has no valid email address` });
+    const { pdf, filename, company } = req.body || {};
+    if (!pdf || typeof pdf !== "string") return res.status(400).json({ message: "Offer letter file missing" });
+    await sendOfferMail({
+      to,
+      company: text(company, 100) || tenantInfo().company,
+      who: `${offer.salutation || ""} ${offer.name}`.trim(),
+      designation: offer.designation,
+      joiningDate: dmy(offer.joiningDate),
+      pdfBase64: pdf,
+      filename: text(filename, 120).replace(/[^\w. -]/g, "") || "Offer-Letter.pdf",
+    });
+    offer.emailedAt = new Date();
+    if (offer.status === "Draft") offer.status = "Sent";
+    await offer.save();
+    res.json({ message: `Offer letter emailed to ${to}`, offer });
+  } catch (err) {
+    console.error(err);
+    res.status(502).json({ message: "Couldn't send the email: " + (err.message || "mail server error") });
+  }
 };
 
 export const saveOfferDefaults = async (req, res) => {

@@ -4,7 +4,7 @@ import { listDocuments, receiveDocument, uploadDocument, downloadDocument, remov
 import { requireCrm, getCrmData, createCrmRecords, updateCrmRecords, deleteCrmRecords, updateCrmCompany, importCrmData } from "../controllers/hrCrmController.js";
 import { receiveCrmImages, uploadCrmImages, getCrmImage } from "../controllers/hrCrmImageController.js";
 import { listBookings, createBooking, updateBooking, deleteBooking } from "../controllers/hrBookingController.js";
-import { listOffers, createOffer, updateOffer, deleteOffer, saveOfferDefaults } from "../controllers/hrOfferController.js";
+import { listOffers, createOffer, updateOffer, deleteOffer, saveOfferDefaults, emailOffer } from "../controllers/hrOfferController.js";
 import { hrLogin, hrVerifyOtp, hrResendOtp, hrAdminLogin, hrMe, hrLogout, hrChangePassword, hrSetAdminPhone } from "../controllers/hrAuthController.js";
 import {
   getHrSettings, updateHrSettings,
@@ -138,6 +138,7 @@ router.put("/offers/defaults", admin, saveOfferDefaults);
 router.post("/offers", admin, createOffer);
 router.put("/offers/:id", admin, updateOffer);
 router.delete("/offers/:id", admin, deleteOffer);
+router.post("/offers/:id/email", admin, emailOffer);
 
 router.get("/loans", listLoans);
 router.post("/loans", createLoan);
