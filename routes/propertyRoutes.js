@@ -2,17 +2,17 @@ import express from "express";
 import { getAllProperties, createProperty,getProperty, getPropertyByRera, getPropertyByspid, publishProperty, updateProperty, createPropertyBasic, uploadImage, uploadVideo, updateImageMeta, updatePropertyById, deleteImage, deleteVideo, getProjectNames, getAllProjects, getSimilarProjects, getOnlyProperties, getPendingProperties, approveProperty, rejectProperty } from "../controllers/propertyController.js";
 import upload from "../config/multers3.js";
 import authMiddleware from "../middleware/authMiddleware.js";
-import adminMiddleware from "../middleware/adminMiddleware.js";
+import approverMiddleware from "../middleware/approverMiddleware.js";
 import bulkUploadMiddleware from "../middleware/bulkUploadMiddleware.js";
 import { bulkCreateProjects, getBulkProjects } from "../controllers/bulkProjectController.js";
 //import sessionMiddleware from "../middleware/sessionMiddleware.js";
 
 const router = express.Router();
 
-// Admin — property approval workflow
-router.get("/admin/pending", authMiddleware, adminMiddleware, getPendingProperties);
-router.put("/admin/:id/approve", authMiddleware, adminMiddleware, approveProperty);
-router.put("/admin/:id/reject", authMiddleware, adminMiddleware, rejectProperty);
+// Property approval workflow — only the mobiles in utils/approverAccess.js (admins too can't approve/reject)
+router.get("/admin/pending", authMiddleware, approverMiddleware(), getPendingProperties);
+router.put("/admin/:id/approve", authMiddleware, approverMiddleware(), approveProperty);
+router.put("/admin/:id/reject", authMiddleware, approverMiddleware(), rejectProperty);
 
 // Bulk project upload — restricted to the mobiles in utils/bulkUploadAccess.js
 router.post("/bulk/projects", authMiddleware, bulkUploadMiddleware, bulkCreateProjects);

@@ -491,6 +491,8 @@ export const getBulkProjects = async (req, res) => {
     const skip = (page - 1) * limit;
 
     const filter = { bulkUploaded: true };
+    // regular users see only their own uploads; approvers / bulk-upload admins see all
+    if (!req.bulkSeeAll) filter.owner = req.bulkUser._id;
     if (req.query.status && req.query.status !== "all") filter.approvalStatus = req.query.status;
     if (clean(req.query.search)) {
       const rx = { $regex: escapeRegex(clean(req.query.search)), $options: "i" };
