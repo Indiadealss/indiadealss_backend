@@ -1,7 +1,7 @@
 import express from "express";
 import multer from "multer";
-import property150Auth from "../middleware/property150Auth.js";
-import adminMiddleware from "../middleware/adminMiddleware.js";
+import requireProperty150Admin from "../middleware/property150Admin.js";
+import { login, changePassword } from "../controllers/property150AuthController.js";
 import {
   listPublicProjects,
   getPublicProject,
@@ -25,9 +25,10 @@ router.get("/projects/:idOrSlug", getPublicProject);
 router.get("/site", getPublicSite); // editable website content
 router.post("/leads", express.json({ limit: "20kb" }), createLead); // enquiry forms -> email
 
-// admin panel: a logged-in portal admin (role "admin")
+// admin panel: its own accounts (collection property150admins), not portal users
+router.post("/admin/login", express.json({ limit: "10kb" }), login);
 const admin = express.Router();
-admin.use(property150Auth, adminMiddleware);
+admin.use(requireProperty150Admin);
 
 const imageUpload = multer({
   storage: multer.memoryStorage(),
@@ -39,6 +40,7 @@ const imageUpload = multer({
 });
 
 admin.get("/me", adminMe);
+admin.post("/password", express.json({ limit: "10kb" }), changePassword);
 admin.get("/projects", listAdminProjects);
 admin.get("/projects/:id", getAdminProject);
 admin.post("/projects", createProject);

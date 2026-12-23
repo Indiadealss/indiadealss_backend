@@ -7,7 +7,7 @@ const property150SiteSchema = new mongoose.Schema(
   {
     key: { type: String, required: true, unique: true, default: "site" },
     data: { type: mongoose.Schema.Types.Mixed, default: {} },
-    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Property150Admin" },
   },
   { timestamps: true, minimize: false, collection: "property150site" }
 );

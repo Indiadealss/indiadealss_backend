@@ -58,8 +58,8 @@ const property150ProjectSchema = new mongoose.Schema(
     published: { type: Boolean, default: true, index: true },
     sortOrder: { type: Number, default: 0 },
 
-    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Property150Admin" },
+    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Property150Admin" },
   },
   { timestamps: true }
 );

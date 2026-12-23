@@ -94,7 +94,8 @@ export const getPublicProject = async (req, res) => {
 
 // GET /api/property150/admin/me : lets the panel check the login is an admin
 export const adminMe = async (req, res) => {
-  res.json({ ok: true, statuses: PROJECT_STATUSES, categories: PROJECT_CATEGORIES });
+  const a = req.property150Admin || {};
+  res.json({ ok: true, admin: { email: a.email, name: a.name }, statuses: PROJECT_STATUSES, categories: PROJECT_CATEGORIES });
 };
 
 // GET /api/property150/admin/projects  (all, including unpublished)
