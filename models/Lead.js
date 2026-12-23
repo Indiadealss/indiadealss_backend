@@ -19,10 +19,22 @@ const LeadSchema = new mongoose.Schema({
   projectname: {
     type: String,
   },
+  // optional: pop-up enquiries from listing pages aren't about one property
   property_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Property",
-    required: true
+  },
+  email: {
+    type: String,
+  },
+  Requirements: {
+    type: String,
+  },
+  source: {
+    type: String, // e.g. "popup-enquiry"
+  },
+  page: {
+    type: String, // website page the enquiry was sent from
   },
   purpose: {
     type: String
