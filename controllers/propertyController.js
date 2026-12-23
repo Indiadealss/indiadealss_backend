@@ -680,29 +680,30 @@ export const getOnlyProperties = async (req, res) => {
     console.log(location,'this is the location');
     
 
-  // NORMALIZE LOCATION
-const normalizedLocation = location?.toLowerCase().replace("-", " ");
+// LOCATION FILTER — one location, or several separated by "|" (matches any of them)
+const locationPattern = String(location)
+  .split("|")
+  .map((l) => l.trim().toLowerCase().replace(/-/g, " "))
+  .filter((l) => l && l !== "all india" && l !== "all")
+  .map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+  .join("|");
 
-// LOCATION FILTER
-if (
-  normalizedLocation &&
-  normalizedLocation !== "all india" &&
-  normalizedLocation !== "all"
-) {
+if (locationPattern) {
+  const rx = { $regex: locationPattern, $options: "i" };
   filter.$and = [
     ...(filter.$and || []),
     {
       $or: [
         // CASE 1: location is object
-        { "location.City": { $regex: normalizedLocation, $options: "i" } },
-        { "location.Address": { $regex: normalizedLocation, $options: "i" } },
+        { "location.City": rx },
+        { "location.Address": rx },
 
         // CASE 2: location is array
-        { "location.0.City": { $regex: normalizedLocation, $options: "i" } },
-        { "location.0.Address": { $regex: normalizedLocation, $options: "i" } },
+        { "location.0.City": rx },
+        { "location.0.Address": rx },
 
         // CASE 3: location stored as string (BAD DATA but handle it)
-        { location: { $regex: normalizedLocation, $options: "i" } }
+        { location: rx }
       ]
     }
   ];
