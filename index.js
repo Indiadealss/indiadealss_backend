@@ -34,6 +34,7 @@ import featuredPropertyRoutes from "./routes/featuredPropertyRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import formSubmissionRoutes from "./routes/formSubmissionRoutes.js";
 import hrRoutes from "./routes/hrRoutes.js";
+import property150Routes from "./routes/property150Routes.js";
 import { tenantScope } from "./config/hrTenant.js";
 
 dotenv.config();
@@ -66,6 +67,9 @@ const allowedOrigins = [
   "https://brandsdoor-crm.vercel.app",   // brandsdoor_crm (change if deployed elsewhere, or set BRANDSDOOR_CRM_ORIGIN)
   "http://localhost:5192",               // brandsdoor_crm dev server
   ...(process.env.BRANDSDOOR_CRM_ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean),
+  "https://property150noida.com",       // Property150Noida.com website + admin panel
+  "https://www.property150noida.com",
+  ...(process.env.PROPERTY150_ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean),
   "http://localhost:3000" ,   // 🔥 ADD THIS (react)
   "http://192.168.1.34:5000"
 ];
@@ -109,6 +113,8 @@ app.use("/api/team-members", teamMemberRoutes);
 app.use("/api/verification", verificationRoutes);
 app.use("/api/featured", featuredPropertyRoutes);
 app.use("/api/admin", adminRoutes);
+// Property150Noida.com projects (public list + its admin panel)
+app.use("/api/property150", property150Routes);
 // HR portals: same API, one database per company
 app.use("/api/hr", tenantScope("indiadeals"), hrRoutes);
 // (the Brandsdoor CRM signs in here with the Brandsdoor HR login, like the IndiaDeals CRM on /api/hr)

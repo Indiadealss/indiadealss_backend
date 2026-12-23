@@ -21,7 +21,8 @@ const PROJECT_TYPES = {
   commercial: ["Office", "Ploat/Land", "Retail", "Storage", "Industry"],
 };
 const TYPE_ALIASES = { "plot/land": "Ploat/Land", plot: "Ploat/Land", studio: "Studio Appartment", "studio apartment": "Studio Appartment", villa: "Independent House/Villa" };
-const STATUSES = ["Ready to move", "Under construction"];
+// a project may have several, written "Pre Launch, Under construction" (same as the website form)
+const STATUSES = ["Pre Launch", "Under construction", "Ready to move"];
 const OWNERSHIP = ["Freehold", "Leasehold", "Co-operative society", "Power of Attorney"];
 const FURNISHING = ["Furnished", "Semi-furnished", "Un-furnished"];
 const FACING = ["North", "South", "East", "West", "North-East", "North-West", "South-East", "South-West"];
@@ -265,7 +266,10 @@ const buildProject = (row, lookups) => {
   if (!clean(row.ownership)) errors.push("Ownership is required");
   if (!clean(row.projectdeveloper)) errors.push("Developer is required");
 
-  const availabestatus = optionalChoice(row.availabestatus, STATUSES, "Status", errors);
+  const statusParts = list(row.availabestatus).map((s) => optionalChoice(s, STATUSES, "Status", errors)).filter(Boolean);
+  const availabestatus = STATUSES.filter((s) => statusParts.includes(s)).join(", ");
+  const isReady = statusParts.includes("Ready to move");
+  const onlyReady = isReady && statusParts.length === 1;
   const ownership = optionalChoice(row.ownership, OWNERSHIP, "Ownership", errors);
 
   let projectTotalFloor = null;
@@ -276,11 +280,11 @@ const buildProject = (row, lookups) => {
 
   // Age only applies to ready projects, Possession only to under-construction ones
   let propertyage = optionalChoice(row.propertyage, PROPERTY_AGE, "Age of Property", errors);
-  if (propertyage && availabestatus !== "Ready to move") {
+  if (propertyage && !isReady) {
     warnings.push("Age of Property ignored (only for Ready to move)");
     propertyage = "";
   }
-  if (Possession && availabestatus === "Ready to move") warnings.push("Possession is usually blank for Ready to move projects");
+  if (Possession && onlyReady) warnings.push("Possession is usually blank for Ready to move projects");
 
   const watersource = [];
   for (const w of list(row.watersource)) {

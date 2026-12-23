@@ -1,0 +1,562 @@
+[
+  {
+    "title": "ATS Pristine",
+    "category": "Residential",
+    "builder": "ATS Infrastructure",
+    "bhk": [
+      3,
+      4
+    ],
+    "config": "3 & 4 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 275,
+    "priceMax": 731,
+    "status": "Nearing Possession",
+    "possession": "Phase 2 nearing possession",
+    "units": 725,
+    "description": "ATS Pristine is a premium high-rise community by ATS Infrastructure on the Noida Expressway side of Sector 150. Phases 1 and 2 together offer about 725 homes, with the larger 4 BHK residences at the top of the sector's price range.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4268,
+    "long": 77.4851,
+    "coverImage": "/images/projects/ats-pristine.jpg",
+    "gallery": [
+      "/images/projects/ats-pristine-tall.jpg",
+      "/images/projects/interior-01.jpg",
+      "/images/projects/interior-02.jpg",
+      "/images/projects/interior-03.jpg"
+    ],
+    "sortOrder": 1,
+    "published": true
+  },
+  {
+    "title": "ATS Le Grandiose",
+    "category": "Residential",
+    "builder": "ATS Infrastructure",
+    "bhk": [
+      3,
+      4
+    ],
+    "config": "3 & 4 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 211,
+    "priceMax": 445,
+    "sqft": 1625,
+    "sqftMax": 3200,
+    "status": "Ready to Move",
+    "possession": "Phase 1 ready; Phase 2 under construction",
+    "description": "ATS Le Grandiose offers spacious 3 and 4 BHK apartments from about 1,625 to 3,200 sq ft. Phase 1 is ready to move into, and Phase 2 adds more 3 and 4 BHK homes.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4231,
+    "long": 77.4889,
+    "coverImage": "/images/projects/ats-le-grandiose.jpg",
+    "gallery": [
+      "/images/projects/ats-le-grandiose-tall.jpg",
+      "/images/projects/interior-04.jpg",
+      "/images/projects/interior-05.jpg",
+      "/images/projects/interior-06.jpg"
+    ],
+    "sortOrder": 2,
+    "published": true
+  },
+  {
+    "title": "ATS Pious Hideaways",
+    "category": "Residential",
+    "builder": "ATS HomeKraft",
+    "bhk": [
+      3
+    ],
+    "config": "3 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 210,
+    "priceMax": 268,
+    "sqft": 1400,
+    "sqftMax": 1675,
+    "status": "Nearing Possession",
+    "possession": "Possession from 2026",
+    "towers": 12,
+    "floors": 31,
+    "units": 749,
+    "description": "ATS Pious Hideaways by ATS HomeKraft is a 3 BHK-only community of 12 towers of 31 floors, about 749 homes in all. Units range from about 1,400 to 1,675 sq ft.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4209,
+    "long": 77.4832,
+    "coverImage": "/images/projects/ats-pious-hideaways.jpg",
+    "gallery": [
+      "/images/projects/ats-pious-hideaways-tall.jpg",
+      "/images/projects/interior-07.jpg",
+      "/images/projects/interior-08.jpg",
+      "/images/projects/interior-09.jpg"
+    ],
+    "sortOrder": 3,
+    "published": true
+  },
+  {
+    "title": "ATS Pious Orchards",
+    "category": "Residential",
+    "builder": "ATS HomeKraft",
+    "bhk": [
+      3,
+      5
+    ],
+    "config": "3 & 5 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 270,
+    "priceMax": 455,
+    "sqft": 2350,
+    "sqftMax": 3200,
+    "status": "Under Construction",
+    "possession": "Expected 2028",
+    "description": "ATS Pious Orchards offers large 3 BHK + study + servant room and 5 BHK + study + servant room apartments, with only two apartments per floor. Sizes are about 2,350 and 3,200 sq ft.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4195,
+    "long": 77.4868,
+    "coverImage": "/images/projects/ats-pious-orchards.jpg",
+    "gallery": [
+      "/images/projects/ats-pious-orchards-tall.jpg",
+      "/images/projects/interior-10.jpg",
+      "/images/projects/interior-11.jpg",
+      "/images/projects/interior-12.jpg"
+    ],
+    "sortOrder": 4,
+    "published": true
+  },
+  {
+    "title": "ATS Kingston Heath",
+    "category": "Residential",
+    "builder": "ATS Infrastructure",
+    "bhk": [],
+    "config": "Luxury apartments",
+    "type": [
+      "Apartment"
+    ],
+    "price": 423,
+    "priceMax": 594,
+    "status": "Under Construction",
+    "possession": "Contact for details",
+    "description": "ATS Kingston Heath is one of the higher-priced luxury addresses in Sector 150. Contact us for the current configurations, floor plans and price list.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4252,
+    "long": 77.4911,
+    "coverImage": "/images/projects/ats-kingston-heath.jpg",
+    "gallery": [
+      "/images/projects/ats-kingston-heath-tall.jpg",
+      "/images/projects/interior-01.jpg",
+      "/images/projects/interior-02.jpg",
+      "/images/projects/interior-03.jpg"
+    ],
+    "sortOrder": 5,
+    "published": true
+  },
+  {
+    "title": "Godrej Palm Retreat",
+    "category": "Residential",
+    "builder": "Godrej Properties",
+    "bhk": [
+      2,
+      3,
+      4
+    ],
+    "config": "2, 3 & 4 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 185,
+    "priceMax": 479,
+    "sqft": 1300,
+    "sqftMax": 3300,
+    "status": "Under Construction",
+    "possession": "Contact for details",
+    "description": "Godrej Palm Retreat is a resort-style development by Godrej Properties with 2, 3 and 4 BHK residences from about 1,300 to 3,300 sq ft.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4282,
+    "long": 77.4895,
+    "coverImage": "/images/projects/godrej-palm-retreat.jpg",
+    "gallery": [
+      "/images/projects/godrej-palm-retreat-tall.jpg",
+      "/images/projects/interior-04.jpg",
+      "/images/projects/interior-05.jpg",
+      "/images/projects/interior-06.jpg"
+    ],
+    "sortOrder": 6,
+    "published": true
+  },
+  {
+    "title": "Godrej Nurture",
+    "category": "Residential",
+    "builder": "Godrej Properties",
+    "bhk": [
+      2,
+      3,
+      4
+    ],
+    "config": "2, 3 & 4 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 140,
+    "priceMax": 363,
+    "sqft": 1175,
+    "sqftMax": 2850,
+    "status": "Under Construction",
+    "possession": "Contact for details",
+    "description": "Godrej Nurture is a green-themed community by Godrej Properties with 2, 3 and 4 BHK homes. It is one of the more accessible Godrej entry points in Sector 150.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4241,
+    "long": 77.4806,
+    "coverImage": "/images/projects/godrej-nurture.jpg",
+    "gallery": [
+      "/images/projects/godrej-nurture-tall.jpg",
+      "/images/projects/interior-07.jpg",
+      "/images/projects/interior-08.jpg",
+      "/images/projects/interior-09.jpg"
+    ],
+    "sortOrder": 7,
+    "published": true
+  },
+  {
+    "title": "ACE Golfshire",
+    "category": "Residential",
+    "builder": "ACE Group",
+    "bhk": [
+      2,
+      3
+    ],
+    "config": "2 & 3 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 160,
+    "sqft": 1195,
+    "sqftMax": 2095,
+    "status": "Under Construction",
+    "possession": "Contact for details",
+    "description": "ACE Golfshire by ACE Group offers 2 and 3 BHK apartments of about 1,195 to 2,095 sq ft, set around golf-themed greens.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4218,
+    "long": 77.4925,
+    "coverImage": "/images/projects/ace-golfshire.jpg",
+    "gallery": [
+      "/images/projects/ace-golfshire-tall.jpg",
+      "/images/projects/interior-10.jpg",
+      "/images/projects/interior-11.jpg",
+      "/images/projects/interior-12.jpg"
+    ],
+    "sortOrder": 8,
+    "published": true
+  },
+  {
+    "title": "ACE Parkway",
+    "category": "Residential",
+    "builder": "ACE Group",
+    "bhk": [
+      2,
+      3,
+      4
+    ],
+    "config": "2, 3 & 4 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 165,
+    "priceMax": 350,
+    "status": "Ready to Move",
+    "possession": "Contact to confirm status",
+    "description": "ACE Parkway by ACE Group offers 2, 3 and 4 BHK apartments facing the sector's central green belt.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4263,
+    "long": 77.4821,
+    "coverImage": "/images/projects/ace-parkway.jpg",
+    "gallery": [
+      "/images/projects/ace-parkway-tall.jpg",
+      "/images/projects/interior-01.jpg",
+      "/images/projects/interior-02.jpg",
+      "/images/projects/interior-03.jpg"
+    ],
+    "sortOrder": 9,
+    "published": true
+  },
+  {
+    "title": "Tata Eureka Park",
+    "category": "Residential",
+    "builder": "Tata Value Homes",
+    "bhk": [
+      2,
+      3
+    ],
+    "config": "2 & 3 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 132,
+    "priceMax": 189,
+    "sqft": 1100,
+    "sqftMax": 1575,
+    "status": "Ready to Move",
+    "possession": "Phase 1 OC received (2025); Phase 2 under construction",
+    "description": "Tata Eureka Park by Tata Value Homes offers 2 and 3 BHK apartments from about 1,100 to 1,575 sq ft (super area). Phase 1 received its occupancy certificate in 2025, and Phase 2 is under construction.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4189,
+    "long": 77.4899,
+    "coverImage": "/images/projects/tata-eureka-park.jpg",
+    "gallery": [
+      "/images/projects/tata-eureka-park-tall.jpg",
+      "/images/projects/interior-04.jpg",
+      "/images/projects/interior-05.jpg",
+      "/images/projects/interior-06.jpg"
+    ],
+    "sortOrder": 10,
+    "published": true
+  },
+  {
+    "title": "Prateek Canary",
+    "category": "Residential",
+    "builder": "Prateek Group",
+    "bhk": [
+      3,
+      4
+    ],
+    "config": "3 & 4 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 289,
+    "status": "Under Construction",
+    "possession": "Expected October 2027",
+    "units": 664,
+    "landArea": "12.55 acres",
+    "description": "Prateek Canary by Prateek Group is a 664-unit community on 12.55 acres, with 3 and 4 BHK apartments. Possession is expected in October 2027.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4226,
+    "long": 77.4947,
+    "coverImage": "/images/projects/prateek-canary.jpg",
+    "gallery": [
+      "/images/projects/prateek-canary-tall.jpg",
+      "/images/projects/interior-07.jpg",
+      "/images/projects/interior-08.jpg",
+      "/images/projects/interior-09.jpg"
+    ],
+    "sortOrder": 11,
+    "published": true
+  },
+  {
+    "title": "Samridhi Daksh Avenue",
+    "category": "Residential",
+    "builder": "Samridhi Group",
+    "bhk": [
+      3,
+      4
+    ],
+    "config": "3 & 4 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "price": 337,
+    "priceMax": 508,
+    "status": "Under Construction",
+    "possession": "Expected May 2027",
+    "description": "Samridhi Daksh Avenue is a RERA-registered luxury project with 3 and 4 BHK residences, priced at about ₹17,000 to ₹21,000 per sq ft. Possession is expected in May 2027.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4176,
+    "long": 77.4843,
+    "coverImage": "/images/projects/samridhi-daksh-avenue.jpg",
+    "gallery": [
+      "/images/projects/samridhi-daksh-avenue-tall.jpg",
+      "/images/projects/interior-10.jpg",
+      "/images/projects/interior-11.jpg",
+      "/images/projects/interior-12.jpg"
+    ],
+    "sortOrder": 12,
+    "published": true
+  },
+  {
+    "title": "Eldeco Live By The Greens",
+    "category": "Residential",
+    "builder": "Eldeco Group",
+    "bhk": [
+      2,
+      3
+    ],
+    "config": "2 & 3 BHK",
+    "type": [
+      "Apartment"
+    ],
+    "status": "Ready to Move",
+    "possession": "Contact to confirm status",
+    "description": "Eldeco Live By The Greens offers 2 and 3 BHK apartments in Sector 150. Contact us for current resale and new-booking prices.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4247,
+    "long": 77.4872,
+    "coverImage": "/images/projects/eldeco-live-by-the-greens.jpg",
+    "gallery": [
+      "/images/projects/eldeco-live-by-the-greens-tall.jpg",
+      "/images/projects/interior-01.jpg",
+      "/images/projects/interior-02.jpg",
+      "/images/projects/interior-03.jpg"
+    ],
+    "sortOrder": 13,
+    "published": true
+  },
+  {
+    "title": "Max Antara Noida",
+    "category": "Residential",
+    "builder": "Max Group",
+    "bhk": [
+      2,
+      3
+    ],
+    "config": "2 & 3 BHK (Senior Living)",
+    "type": [
+      "Apartment",
+      "Senior Living"
+    ],
+    "status": "Under Construction",
+    "possession": "Contact for details",
+    "description": "Max Antara Noida by Max Group is a senior-living community with 2 and 3 BHK apartments designed for older residents, with assisted-living services.",
+    "features": [
+      "Clubhouse",
+      "Swimming Pool",
+      "Gymnasium",
+      "Power Backup",
+      "24x7 Security",
+      "Covered Parking",
+      "High-speed Lifts",
+      "Landscaped Greens"
+    ],
+    "lat": 28.4201,
+    "long": 77.4917,
+    "coverImage": "/images/projects/max-antara-noida.jpg",
+    "gallery": [
+      "/images/projects/max-antara-noida-tall.jpg",
+      "/images/projects/interior-04.jpg",
+      "/images/projects/interior-05.jpg",
+      "/images/projects/interior-06.jpg"
+    ],
+    "sortOrder": 14,
+    "published": true
+  }
+]
