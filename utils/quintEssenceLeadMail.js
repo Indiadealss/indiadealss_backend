@@ -30,7 +30,8 @@ export const sendQuintEssenceLeadMail = async (lead) => {
   const rows = [
     ["Request", isEnquiry ? "Enquiry" : "Brochure download"],
     ["Name", lead.name],
-    ["Mobile", lead.mobile_no],
+    ...(isEnquiry ? [["Requirement", lead.extra.requirement], ["Plans to visit", lead.extra.visitPlan]] : []),
+    ["Mobile", lead.extra?.mobileVerified ? `${lead.mobile_no} (OTP verified)` : lead.mobile_no],
     ["Email", lead.email],
     ...(isEnquiry ? [["Message", lead.message]] : []),
     ["Time (IST)", new Date(lead.createdAt || Date.now()).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })],
