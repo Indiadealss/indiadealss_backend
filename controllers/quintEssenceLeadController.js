@@ -19,7 +19,7 @@ const tooMany = (ip) => {
 };
 
 // POST /api/quint-essence/leads (public)
-// Brochure form on the Eldeco Quint Essence website: saved in the website_forms database, then mailed.
+// Enquiry form (type: "enquiry", email optional) and brochure form on the Eldeco Quint Essence website: saved in the website_forms database, then mailed.
 export const createQuintEssenceLead = async (req, res) => {
   try {
     const b = req.body || {};
@@ -29,17 +29,19 @@ export const createQuintEssenceLead = async (req, res) => {
     const name = str(b.name, 100);
     const mobile_no = normalisePhone(b.phone);
     const email = str(b.email, 150);
+    const isEnquiry = b.type === "enquiry";
     if (!name) return res.status(400).json({ success: false, message: "Please enter your name." });
     if (!mobile_no) return res.status(400).json({ success: false, message: "Please enter a valid 10-digit mobile number." });
-    if (!EMAIL_RE.test(email)) return res.status(400).json({ success: false, message: "Please enter a valid email address." });
+    if (!(isEnquiry && !email) && !EMAIL_RE.test(email)) return res.status(400).json({ success: false, message: "Please enter a valid email address." });
 
     const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.ip;
     if (tooMany(ip)) return res.status(429).json({ success: false, message: "Too many requests. Please try again later." });
 
     const lead = await FormSubmission.create({
       name, mobile_no, email, ip,
-      message: "Brochure download",
+      message: isEnquiry ? str(b.message, 500) : "Brochure download",
       source: "eldeco-quint-essence",
+      extra: { type: isEnquiry ? "enquiry" : "brochure" },
     });
 
     // The lead is already saved, so the visitor does not wait for the mail and a mail failure loses nothing

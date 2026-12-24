@@ -4,7 +4,7 @@ import tls from "tls";
 import dotenv from "dotenv";
 dotenv.config();
 
-// Brochure leads from the Eldeco Quint Essence website.
+// Enquiry and brochure leads from the Eldeco Quint Essence website.
 // Sent from PLOT_MAIL_USER (Gmail app password in PLOT_MAIL_PASS) to QUINT_ESSENCE_LEAD_TO.
 const LEAD_TO = process.env.QUINT_ESSENCE_LEAD_TO || "indiadealsgroup@gmail.com";
 
@@ -26,18 +26,20 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 export const sendQuintEssenceLeadMail = async (lead) => {
   if (!process.env.PLOT_MAIL_USER || !process.env.PLOT_MAIL_PASS) throw new Error("PLOT_MAIL_USER / PLOT_MAIL_PASS not set");
+  const isEnquiry = lead.extra?.type === "enquiry";
   const rows = [
-    ["Request", lead.message],
+    ["Request", isEnquiry ? "Enquiry" : "Brochure download"],
     ["Name", lead.name],
     ["Mobile", lead.mobile_no],
     ["Email", lead.email],
+    ...(isEnquiry ? [["Message", lead.message]] : []),
     ["Time (IST)", new Date(lead.createdAt || Date.now()).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })],
   ];
   await quintEssenceTransporter.sendMail({
     from: `"Eldeco Quint Essence Leads" <${process.env.PLOT_MAIL_USER}>`,
     to: LEAD_TO,
-    replyTo: lead.email,
-    subject: `Brochure lead: ${lead.name}`.replace(/[\r\n]+/g, " ").slice(0, 180),
+    replyTo: lead.email || undefined,
+    subject: `${isEnquiry ? "Enquiry" : "Brochure lead"}: ${lead.name}`.replace(/[\r\n]+/g, " ").slice(0, 180),
     text: rows.map(([k, v]) => `${k}: ${v || "-"}`).join("\n"),
     html: `
       <h2 style="font-family:Arial,sans-serif">New lead: Eldeco Quint Essence</h2>
