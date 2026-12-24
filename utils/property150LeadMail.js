@@ -33,7 +33,7 @@ const row = (label, value) => `
     <td style="padding:8px 12px;border:1px solid #e5e7eb">${esc(value) || "-"}</td>
   </tr>`;
 
-const SOURCE_LABEL = { enquiry: "Project enquiry", contact: "Contact form", newsletter: "Newsletter sign-up" };
+const SOURCE_LABEL = { enquiry: "Project enquiry", contact: "Contact form", newsletter: "Newsletter sign-up", register: "New account" };
 
 // `to`: recipients set in the admin panel (array), or the default LEAD_TO
 export function buildLeadMail(lead, to) {
@@ -79,3 +79,17 @@ export let sendLeadMail = async (lead, to) => {
   return info.messageId;
 };
 export const setSendLeadMail = (fn) => { sendLeadMail = fn; };
+
+// Other site emails (e.g. password reset) from the same mailbox. Swappable for tests.
+export let sendSiteMail = async ({ to, subject, text, html }) => {
+  if (!process.env.PLOT_MAIL_USER || !process.env.PLOT_MAIL_PASS) throw new Error("PLOT_MAIL_USER / PLOT_MAIL_PASS not set");
+  const info = await getTransporter().sendMail({
+    from: `"Property150Noida.com" <${process.env.PLOT_MAIL_USER}>`,
+    to,
+    subject: String(subject).replace(/[\r\n]+/g, " ").slice(0, 180),
+    text,
+    html,
+  });
+  return info.messageId;
+};
+export const setSendSiteMail = (fn) => { sendSiteMail = fn; };

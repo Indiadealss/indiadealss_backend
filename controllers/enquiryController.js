@@ -4,6 +4,7 @@ import Property from "../models/Property.js";
 import notificationsMaping from "../models/Notifications.js";
 import { sendOtpText } from "../utils/otpHelper.js";
 import { addWebsiteLeadToCrm } from "../utils/crmLeads.js";
+import { sendEnquiryMail } from "../utils/sendMail.js";
 
 // Pop-up enquiry form (property, listing and project pages).
 // Name + mobile are required and the mobile must be verified by OTP before the lead is saved.
@@ -106,6 +107,13 @@ export const submitEnquiry = async (req, res) => {
       city: loc?.City, address: loc?.Address, websiteLeadId: lead._id,
       page: property?.npxid ? `npxid ${property.npxid}` : property?.spid ? `spid ${property.spid}` : page,
     });
+
+    // mail to indiadealsgroup@gmail.com; a mail failure must not lose the lead
+    try {
+      await sendEnquiryMail({ Name, PhoneNumber: mobile, email, Requirements, projectname: property?.projectname, page });
+    } catch (mailErr) {
+      console.error("❌ Enquiry mail failed:", mailErr.message);
+    }
 
     if (property?.owner) {
       notificationsMaping.create({

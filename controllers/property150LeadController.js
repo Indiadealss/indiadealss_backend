@@ -35,7 +35,8 @@ export const createLead = async (req, res) => {
     // Honeypot: real visitors never see or fill the "website" field.
     if (str(b.website, 200)) return res.status(201).json({ ok: true });
 
-    const source = LEAD_SOURCES.includes(b.source) ? b.source : "enquiry";
+    // "register" leads are made by the account sign-up, not by this form
+    const source = LEAD_SOURCES.includes(b.source) && b.source !== "register" ? b.source : "enquiry";
     const name = str(b.name, 100);
     const email = str(b.email, 120).toLowerCase();
     const rawPhone = str(b.phone, 30);

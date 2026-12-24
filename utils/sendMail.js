@@ -47,6 +47,31 @@ export const sendLeadMail = async (lead,property,propertyOwner, leadData) => {
     console.log(`✅ Lead mail sent: ${info.messageId} → ${info.accepted.join(", ")}`);
 };
 
+// visitor-typed text goes into HTML, so escape it
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// DSI website pop-up enquiry form (controllers/enquiryController.js)
+export const sendEnquiryMail = async ({ Name, PhoneNumber, email, Requirements, projectname, page }) => {
+    const info = await transporter.sendMail({
+        from: `"IndiaDeals Website Enquiry" <${process.env.MAIL_USER}>`,
+        to: "indiadealsgroup@gmail.com",
+        replyTo: email || undefined,
+        subject: `New Enquiry from ${String(Name || "Visitor").replace(/[\r\n]+/g, " ")}${projectname ? ` — ${String(projectname).replace(/[\r\n]+/g, " ")}` : ""}`,
+        html: `
+      <h2>New Website Enquiry (pop-up form)</h2>
+      <p><b>Name:</b> ${esc(Name)}</p>
+      <p><b>Phone:</b> +91 ${esc(PhoneNumber)} <i>(verified by OTP)</i></p>
+      <p><b>Email:</b> ${esc(email) || "-"}</p>
+      <p><b>Project:</b> ${esc(projectname) || "-"}</p>
+      <p><b>Requirement:</b> ${esc(Requirements) || "-"}</p>
+      <p><b>Page:</b> ${esc(page) || "-"}</p>
+      <hr />
+      <p>Generated at: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
+      `,
+    });
+    console.log(`✅ Enquiry mail sent: ${info.messageId} → ${info.accepted.join(", ")}`);
+};
+
 export const sendMailmessage = async (data, leadData) => {
 
   console.log(data, leadData, 'hello sir');

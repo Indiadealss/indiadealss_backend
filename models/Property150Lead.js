@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 // Enquiries from the Property150Noida.com website (project page, contact page,
 // newsletter). Saved even when the notification email fails, so no lead is lost.
-export const LEAD_SOURCES = ["enquiry", "contact", "newsletter"];
+export const LEAD_SOURCES = ["enquiry", "contact", "newsletter", "register"];
 
 const property150LeadSchema = new mongoose.Schema(
   {
