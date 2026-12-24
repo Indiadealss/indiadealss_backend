@@ -36,6 +36,7 @@ import formSubmissionRoutes from "./routes/formSubmissionRoutes.js";
 import hrRoutes from "./routes/hrRoutes.js";
 import property150Routes from "./routes/property150Routes.js";
 import quintEssenceRoutes from "./routes/quintEssenceRoutes.js";
+import prestigeRoutes from "./routes/prestigeRoutes.js";
 import { tenantScope } from "./config/hrTenant.js";
 
 dotenv.config();
@@ -71,6 +72,7 @@ const allowedOrigins = [
   "https://property150noida.com",       // Property150Noida.com website + admin panel
   "https://www.property150noida.com",
   ...(process.env.PROPERTY150_ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean),
+  ...(process.env.PRESTIGE_ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean), // Prestige website, if not on indiadealss.com
   "http://localhost:3000" ,   // 🔥 ADD THIS (react)
   "http://192.168.1.34:5000"
 ];
@@ -118,6 +120,8 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/property150", property150Routes);
 // Eldeco Quint Essence website: brochure leads
 app.use("/api/quint-essence", quintEssenceRoutes);
+// Prestige Group Sector 150 Noida website: enquiries
+app.use("/api/prestige", prestigeRoutes);
 // HR portals: same API, one database per company
 app.use("/api/hr", tenantScope("indiadeals"), hrRoutes);
 // (the Brandsdoor CRM signs in here with the Brandsdoor HR login, like the IndiaDeals CRM on /api/hr)
