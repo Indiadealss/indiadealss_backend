@@ -35,6 +35,7 @@ import adminRoutes from "./routes/adminRoutes.js";
 import formSubmissionRoutes from "./routes/formSubmissionRoutes.js";
 import hrRoutes from "./routes/hrRoutes.js";
 import property150Routes from "./routes/property150Routes.js";
+import quintEssenceRoutes from "./routes/quintEssenceRoutes.js";
 import { tenantScope } from "./config/hrTenant.js";
 
 dotenv.config();
@@ -115,6 +116,8 @@ app.use("/api/featured", featuredPropertyRoutes);
 app.use("/api/admin", adminRoutes);
 // Property150Noida.com projects (public list + its admin panel)
 app.use("/api/property150", property150Routes);
+// Eldeco Quint Essence website: brochure leads
+app.use("/api/quint-essence", quintEssenceRoutes);
 // HR portals: same API, one database per company
 app.use("/api/hr", tenantScope("indiadeals"), hrRoutes);
 // (the Brandsdoor CRM signs in here with the Brandsdoor HR login, like the IndiaDeals CRM on /api/hr)

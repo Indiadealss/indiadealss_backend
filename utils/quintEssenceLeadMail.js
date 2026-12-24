@@ -1,0 +1,51 @@
+import nodemailer from "nodemailer";
+import fs from "fs";
+import tls from "tls";
+import dotenv from "dotenv";
+dotenv.config();
+
+// Brochure leads from the Eldeco Quint Essence website.
+// Sent from PLOT_MAIL_USER (Gmail app password in PLOT_MAIL_PASS) to QUINT_ESSENCE_LEAD_TO.
+const LEAD_TO = process.env.QUINT_ESSENCE_LEAD_TO || "indiadealsgroup@gmail.com";
+
+// Optional extra CA for local machines where antivirus intercepts SMTP TLS.
+const extraCa = process.env.SMTP_EXTRA_CA && fs.existsSync(process.env.SMTP_EXTRA_CA)
+  ? { ca: [...tls.rootCertificates, fs.readFileSync(process.env.SMTP_EXTRA_CA, "utf8")] }
+  : undefined;
+
+export const quintEssenceTransporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false,
+  auth: { user: process.env.PLOT_MAIL_USER, pass: process.env.PLOT_MAIL_PASS },
+  tls: extraCa,
+});
+
+// Form values come from the public site, so escape them before putting them in HTML
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+export const sendQuintEssenceLeadMail = async (lead) => {
+  if (!process.env.PLOT_MAIL_USER || !process.env.PLOT_MAIL_PASS) throw new Error("PLOT_MAIL_USER / PLOT_MAIL_PASS not set");
+  const rows = [
+    ["Request", lead.message],
+    ["Name", lead.name],
+    ["Mobile", lead.mobile_no],
+    ["Email", lead.email],
+    ["Time (IST)", new Date(lead.createdAt || Date.now()).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })],
+  ];
+  await quintEssenceTransporter.sendMail({
+    from: `"Eldeco Quint Essence Leads" <${process.env.PLOT_MAIL_USER}>`,
+    to: LEAD_TO,
+    replyTo: lead.email,
+    subject: `Brochure lead: ${lead.name}`.replace(/[\r\n]+/g, " ").slice(0, 180),
+    text: rows.map(([k, v]) => `${k}: ${v || "-"}`).join("\n"),
+    html: `
+      <h2 style="font-family:Arial,sans-serif">New lead: Eldeco Quint Essence</h2>
+      <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;min-width:420px">
+        ${rows.map(([k, v]) => `<tr>
+          <td style="padding:8px 12px;border:1px solid #e5e7eb;background:#f9fafb;font-weight:600;width:35%">${k}</td>
+          <td style="padding:8px 12px;border:1px solid #e5e7eb">${esc(v) || "-"}</td>
+        </tr>`).join("")}
+      </table>`,
+  });
+};
