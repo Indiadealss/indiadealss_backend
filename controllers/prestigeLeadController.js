@@ -5,6 +5,7 @@ import { sendOtpText } from "../utils/otpHelper.js";
 import { normalisePhone } from "./property150LeadController.js";
 
 const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const VISIT_PLANS = ["Immediately", "Within 7 Days", "Within 30 Days"];
 
 // Small in-memory limit per IP and per mobile: every OTP is a paid SMS.
@@ -63,7 +64,7 @@ export const sendPrestigeOtp = async (req, res) => {
 };
 
 // POST /api/prestige/leads (public)
-// Body: { name, countryCode, phone, otp, apartment?, visitPlan? }
+// Body: { name, countryCode, phone, email?, otp, apartment?, visitPlan? }
 // Saved in the website_forms database, then mailed.
 export const createPrestigeLead = async (req, res) => {
   try {
@@ -72,9 +73,11 @@ export const createPrestigeLead = async (req, res) => {
     if (str(b.website, 200)) return res.status(201).json({ success: true });
 
     const name = str(b.name, 100);
+    const email = str(b.email, 150);
     const mobile_no = indianMobile(b);
     if (name.length < 3) return res.status(400).json({ success: false, message: "Please enter your full name." });
     if (!mobile_no) return res.status(400).json({ success: false, message: BAD_MOBILE });
+    if (email && !EMAIL_RE.test(email)) return res.status(400).json({ success: false, message: "Please enter a valid email address." });
 
     const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.ip;
 
@@ -88,7 +91,7 @@ export const createPrestigeLead = async (req, res) => {
     otps.delete(mobile_no); // works once
 
     const lead = await FormSubmission.create({
-      name, mobile_no, ip,
+      name, mobile_no, email, ip,
       source: "prestige-sector-150",
       extra: {
         type: "enquiry",

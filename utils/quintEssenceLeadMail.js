@@ -52,7 +52,7 @@ export const sendQuintEssenceLeadMail = async (lead) => {
     from: `"Eldeco Quint Essence Leads" <${process.env.PLOT_MAIL_USER}>`,
     to: LEAD_TO,
     replyTo: lead.email || undefined,
-    subject: `${isEnquiry ? "Enquiry" : "Brochure lead"}: ${lead.name}`.replace(/[\r\n]+/g, " ").slice(0, 180),
+    subject: "Eldeco Sigma 3 New Leads",
     text: rows.map(([k, v]) => `${k}: ${v || "-"}`).join("\n"),
     html: `
       <h2 style="font-family:Arial,sans-serif">New lead: Eldeco Quint Essence</h2>

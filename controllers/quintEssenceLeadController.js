@@ -2,6 +2,7 @@ import { randomInt } from "crypto";
 import FormSubmission from "../models/FormSubmission.js";
 import { sendQuintEssenceLeadMail, sendQuintEssenceOtpMail } from "../utils/quintEssenceLeadMail.js";
 import { sendOtpText } from "../utils/otpHelper.js";
+import { addWebsiteLeadToCrm } from "../utils/crmLeads.js";
 import { normalisePhone } from "./property150LeadController.js";
 
 const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -110,6 +111,18 @@ export const createQuintEssenceLead = async (req, res) => {
     }).catch((err) => {
       otps.set(key, entry); // not saved, so the visitor can retry with the same OTP
       throw err;
+    });
+
+    // Also a new, unassigned lead in the IndiaDeals CRM (a note on the open lead if this phone has one). Never throws.
+    addWebsiteLeadToCrm({
+      name, phone: mobile_no, email, project: "Eldeco Quint Essence", city: "Greater Noida", address: "Sigma 3",
+      message: [
+        isEnquiry ? "Enquiry" : "Brochure download",
+        extra.requirement && `Requirement: ${extra.requirement}`,
+        extra.visitPlan && `Plans to visit: ${extra.visitPlan}`,
+        isEnquiry && lead.message && `Message: ${lead.message}`,
+      ].filter(Boolean).join(" · "),
+      websiteLeadId: lead._id, page: "Eldeco Quint Essence website",
     });
 
     // The lead is already saved, so the visitor does not wait for the mail and a mail failure loses nothing

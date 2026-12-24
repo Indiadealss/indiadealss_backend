@@ -9,6 +9,7 @@ export const sendPrestigeLeadMail = async (lead) => {
   const rows = [
     ["Name", lead.name],
     ["Mobile", lead.extra?.mobileVerified ? `${lead.mobile_no} (OTP verified)` : lead.mobile_no],
+    ["Email", lead.email],
     ["Apartment", lead.extra?.requirement],
     ["Plans to visit", lead.extra?.visitPlan],
     ["Time (IST)", new Date(lead.createdAt || Date.now()).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })],
@@ -16,7 +17,8 @@ export const sendPrestigeLeadMail = async (lead) => {
   await transporter.sendMail({
     from: `"Prestige Sector 150 Leads" <${process.env.PLOT_MAIL_USER}>`,
     to: LEAD_TO,
-    subject: `Prestige enquiry: ${lead.name}`.replace(/[\r\n]+/g, " ").slice(0, 180),
+    replyTo: lead.email || undefined,
+    subject: "Prestige Sector 150 New Leads",
     text: `New lead: Prestige Group Sector 150 Noida\n\n${rows.map(([k, v]) => `${k}: ${v || "-"}`).join("\n")}`,
   });
 };
