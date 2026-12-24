@@ -72,6 +72,7 @@ const allowedOrigins = [
   "https://property150noida.com",       // Property150Noida.com website + admin panel
   "https://www.property150noida.com",
   ...(process.env.PROPERTY150_ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean),
+  "https://prestige-group-website.vercel.app",   // Prestige website
   ...(process.env.PRESTIGE_ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean), // Prestige website, if not on indiadealss.com
   "http://localhost:3000" ,   // 🔥 ADD THIS (react)
   "http://192.168.1.34:5000"

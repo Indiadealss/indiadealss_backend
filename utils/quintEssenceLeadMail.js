@@ -24,6 +24,17 @@ export const quintEssenceTransporter = nodemailer.createTransport({
 // Form values come from the public site, so escape them before putting them in HTML
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// OTP for visitors outside India, where the SMS account does not reach
+export const sendQuintEssenceOtpMail = (to, otp) => {
+  if (!process.env.PLOT_MAIL_USER || !process.env.PLOT_MAIL_PASS) throw new Error("PLOT_MAIL_USER / PLOT_MAIL_PASS not set");
+  return quintEssenceTransporter.sendMail({
+    from: `"IndiaDeals Group" <${process.env.PLOT_MAIL_USER}>`,
+    to,
+    subject: `${otp} is your verification OTP`,
+    text: `Your verification OTP is ${otp}. It is valid for 10 minutes. Please do not share it with anyone.\n\n- Team IndiaDeals Group`,
+  });
+};
+
 export const sendQuintEssenceLeadMail = async (lead) => {
   if (!process.env.PLOT_MAIL_USER || !process.env.PLOT_MAIL_PASS) throw new Error("PLOT_MAIL_USER / PLOT_MAIL_PASS not set");
   const isEnquiry = lead.extra?.type === "enquiry";
@@ -32,7 +43,8 @@ export const sendQuintEssenceLeadMail = async (lead) => {
     ["Name", lead.name],
     ...(isEnquiry ? [["Requirement", lead.extra.requirement], ["Plans to visit", lead.extra.visitPlan]] : []),
     ["Mobile", lead.extra?.mobileVerified ? `${lead.mobile_no} (OTP verified)` : lead.mobile_no],
-    ["Email", lead.email],
+    ["Country", lead.extra?.country],
+    ["Email", lead.extra?.emailVerified ? `${lead.email} (OTP verified)` : lead.email],
     ...(isEnquiry ? [["Message", lead.message]] : []),
     ["Time (IST)", new Date(lead.createdAt || Date.now()).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })],
   ];
