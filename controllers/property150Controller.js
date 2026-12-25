@@ -182,7 +182,7 @@ async function loadSharp() {
   return sharpModule;
 }
 
-async function toWebp(file) {
+export async function toWebp(file) {
   const sharp = await loadSharp();
   if (!sharp) return { buffer: file.buffer, contentType: file.mimetype, ext: (file.originalname.split(".").pop() || "jpg").toLowerCase() };
   try {
